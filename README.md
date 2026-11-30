@@ -183,7 +183,8 @@ is the audit trail.
 `refresh_queue.py` writes `outputs/refresh_queue.csv`: only the programmes with a missing
 fee, format, duration or future start date, or a row nobody has confirmed on a live page.
 A Claude refresh session works through it, then through `outputs/link_queue.csv`
-(`data/REFRESH_SPEC.md`), and commits the fixes; that push re-runs the Action.
+(`data/REFRESH_SPEC.md`), and opens a pull request from the branch `weekly-refresh` each Monday;
+merging it re-runs the Action. Nothing from the refresh goes live until that pull request is merged.
 
 New programmes are found only on the listing pages recorded in `data/catalogue_index.csv`.
 `coverage_audit.py` writes `outputs/coverage_queue.csv`: schools with no listing recorded, sites

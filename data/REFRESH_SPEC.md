@@ -165,8 +165,12 @@ the same; left alone, the old name reads as discontinued and the new one as a se
    queued, and how many programmes pass 3 re-checked and found changed. It shows in the Log on the
    dashboard's What changed tab. Programme adds, drops and repricing are detected automatically
    (scripts/what_changed.py); do not log those by hand.
-2. Commit to `main` as "Weekly gap-fill YYYY-MM-DD". The push re-runs the Action, which
-   rebuilds the dashboard and the drift check.
+2. Commit as "Weekly gap-fill YYYY-MM-DD" on the branch `weekly-refresh`, push that branch and open
+   (or update) a pull request to `main` titled "Weekly refresh YYYY-MM-DD", with this week's report as
+   its description. Never push to `main`. Nothing goes live until someone merges the pull request;
+   the merge re-runs the Action, which rebuilds the dashboard and the drift check. The scheduled task
+   that runs this refresh fires every Monday at 03:34 UTC into one standing cloud session that has
+   this repository attached; its instructions give the branch steps.
 
 ## Budget
 
