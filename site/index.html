@@ -374,6 +374,8 @@ const SC=Object.fromEntries(D.schools.map(s=>[s.s,s]));
 const T=Object.fromEntries(D.topics.map(t=>[t.id,t]));
 D.progs.forEach((p,i)=>p.i=i);
 const LV=l=>l==="Senior"?"C-suite/Senior":l;
+// a programme's own fee, including one left out of medians (data/fee_exclusions.csv); medians read p.inr only
+const feeOf=p=>p.inr??p.inrx??null;
 const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
 const lakh=v=>v==null?"not published":v>=1e7?"₹"+(v/1e7).toFixed(2)+" Cr":"₹"+(v/1e5).toFixed(v<1e6?2:1)+" L";
 // a programme's length for a list: a campus programme of two weeks or less in days, the rest from weeks
@@ -491,7 +493,7 @@ function progRow(p,opt={}){
     <span><div class="n">${nameLink(p)}${newTag(p.launch)}${p.new?'<span class="mark">added this month</span>':""}${goneTag(p)}</div>
       <div class="s">${sub}</div></span>
     <span class="c hm">${esc({"Self-paced Online":"Self-paced","Online":"Online cohort"}[p.f]||p.f)}</span><span class="c hm">${len(p)}</span>
-    <span class="c">${p.inr?lakh(p.inr):"—"}</span>${dates?`<span class="c hm">${whenCell(p)}</span>`:""}</div>`;
+    <span class="c">${feeOf(p)?lakh(feeOf(p)):"—"}</span>${dates?`<span class="c hm">${whenCell(p)}</span>`:""}</div>`;
 }
 const progHead=(c,dates)=>c?`<div class="r hd" style="${dates?COMPACT_D:COMPACT}"><span>Programme</span><span>Format</span><span>Duration</span><span>Fee</span>${dates?"<span>Next run</span>":""}</div>`
   :`<div class="r hd"><span>Programme</span><span>Format</span><span>Duration</span><span>Fee</span><span>Next run</span></div>`;
@@ -535,7 +537,7 @@ function programme(i){
     <p class="golinks">${links(p).map(([k,u],j)=>ext(u,`${k} ↗`,j?"":"go1")).join("")||`<span class="meta">No landing page, programme page or brochure on record yet.</span>`}</p>
     ${p.inr&&med&&f.length>=3?`<p class="lead">${lakh(p.inr)}, ${p.inr>med?`${Math.round(100*(p.inr/med-1))}% above`:`${Math.round(100*(1-p.inr/med))}% below`} the typical fee of the ${f.length} most similar programmes at other ${reg==="India"?"Indian":"global"} schools.</p>`:""}`)+
     `${p.gone?`<p class="explain gone read"><b>Likely discontinued:</b> ${esc(p.gone)}. It still counts in topic and fee comparisons until a refresh confirms it, so check before quoting it.</p>`:""}
-    <dl class="facts">${row("Format",esc(p.f))}${row("Duration",esc(p.dr||(p.w?wk(p.w):"")))}${row("Fee as published",esc(p.fr))}
+    <dl class="facts">${row("Format",esc(p.f))}${row("Duration",esc(p.dr||(p.w?wk(p.w):"")))}${row("Fee as published",esc(p.fr))}${p.fxo?row("Fee comparisons",esc("Left out of medians and fee comparisons. "+p.fxo)):""}
       ${row("Level",esc(LV(p.lv)))}${row("Next run",p.ns?fmtRun(p.ns,p.ne)+(p.nx&&p.nx.length?`<br><span class="meta">then ${p.nx.map(r=>fmtRun(r[0],r[1])).join("; ")}</span>`:""):p.cur?`under way, to ${fmtD(p.cur[1]||p.cur[0])}`:esc(p.nd))}
       ${row("Last run",p.ls?fmtRun(p.ls,p.le):"")}${row("Class pattern",esc(p.sch))}${row("Delivered with",esc(p.pt))}${row("Includes",feats.join(", "))}${row("Theme",esc(t.th))}</dl>
     ${p.ta?`<p class="read"><span class="meta">For </span>${esc(p.ta)}</p>`:""}
@@ -691,12 +693,12 @@ const passes=F=>p=>{const t=T[p.t];
   if(F.sc&&p.sc!==F.sc)return false; if(F.g&&SC[p.sc].g!==F.g)return false;
   if(F.th&&t.th!==F.th)return false; if(F.nw&&!p.launch)return false; if(F.hd&&p.gone)return false;
   if(F.f&&p.ty!==F.f)return false; if(F.lv&&LV(p.lv)!==F.lv)return false;
-  if(F.fee){if(F.fee==="none"){if(p.inr!=null)return false;}else if(!inR(p.inr,F.fee))return false;}
+  if(F.fee){if(F.fee==="none"){if(feeOf(p)!=null)return false;}else if(!inR(feeOf(p),F.fee))return false;}
   if(F.len&&!inR(p.w,F.len))return false;
   if(F.q&&!hit([p.n,t.n,t.st,t.th,SC[p.sc].l,SC[p.sc].n,p.pt,p.cat,p.kt].join(" ").toLowerCase(),F.q))return false;
   return true;};
 const sorter=(sort,q)=>{const ws=words(q), nameHits=p=>ws.filter(w=>has(p.n.toLowerCase(),w)).length;
-  const k={best:p=>(p.sc==="isb"?0:1e6)-nameHits(p)*1e4+(p.launch?-100:0)+p.n.length,feeup:p=>p.inr??1e15,feedown:p=>-(p.inr??-1),
+  const k={best:p=>(p.sc==="isb"?0:1e6)-nameHits(p)*1e4+(p.launch?-100:0)+p.n.length,feeup:p=>feeOf(p)??1e15,feedown:p=>-(feeOf(p)??-1),
     len:p=>p.w??1e9,start:p=>p.ns?Date.parse(p.ns):1e15,school:p=>SC[p.sc].n+" "+p.n,name:p=>p.n.toLowerCase()}[sort];
   return (a,b)=>{const x=k(a),y=k(b);return x<y?-1:x>y?1:0;};};
 // first: the school control, which differs (all schools on search, a switcher on a school page)
@@ -776,7 +778,7 @@ function drawProgs(){
 }
 function csv(list){
   const cols=[["school",p=>SC[p.sc].n],["programme",p=>p.n],["programme_type",p=>KINDS.find(k=>k[0]===kindOf(p))[1]],["theme",p=>T[p.t].th],["sub_theme",p=>T[p.t].st],["topic",p=>T[p.t].n],
-    ["format",p=>p.f],["level",p=>p.lv],["weeks",p=>p.w],["fee_as_published",p=>p.fr],["fee_inr",p=>p.inr],["next_start",p=>p.ns],["next_end",p=>p.ne],["later_runs",p=>(p.nx||[]).map(r=>r[0]+(r[1]?" to "+r[1]:"")).join("; ")],
+    ["format",p=>p.f],["level",p=>p.lv],["weeks",p=>p.w],["fee_as_published",p=>p.fr],["fee_inr",p=>feeOf(p)],["next_start",p=>p.ns],["next_end",p=>p.ne],["later_runs",p=>(p.nx||[]).map(r=>r[0]+(r[1]?" to "+r[1]:"")).join("; ")],
     ["under_way",p=>p.cur?p.cur.join(" to "):""],["no_date_note",p=>p.nd],["last_run_start",p=>p.ls],["last_run_end",p=>p.le],["class_pattern",p=>p.sch],
     ["new_launch",p=>p.launch?(p.launch.ld||"probable"):""],["partner",p=>p.pt],
     ["link",p=>(links(p)[0]||[])[1]],["landing_page",p=>p.lu],["programme_page",p=>p.u],["brochure",p=>p.bu],
@@ -1093,7 +1095,7 @@ function ptDates(L,cols){
   const runRow=x=>{const p=x.p;
     return `<div class="r ${p.sc==="isb"?"isbrow":""}" data-go="#/p/${p.i}" tabindex="0" style="${RC}"><span class="c">${fmtRun(x.a,x.b)}</span>
       <span><div class="n">${nameLink(p)}${newTag(p.launch)}${goneTag(p)}</div><div class="s">${[esc(SC[p.sc].l),p.pt?`with ${esc(p.pt)}`:"",esc(T[p.t].th),p.sch?`class pattern: ${esc(p.sch)}`:""].filter(Boolean).join(" · ")}</div></span>
-      <span class="c hm">${esc({"Self-paced Online":"Self-paced","Online":"Online cohort"}[p.f]||p.f)}</span><span class="c hm">${len(p)}</span><span class="c">${p.inr?lakh(p.inr):"—"}</span></div>`;};
+      <span class="c hm">${esc({"Self-paced Online":"Self-paced","Online":"Online cohort"}[p.f]||p.f)}</span><span class="c hm">${len(p)}</span><span class="c">${feeOf(p)?lakh(feeOf(p)):"—"}</span></div>`;};
   const what=`${PT.sc?esc(SC[PT.sc].n):`ISB and the ${W} schools`}${PT.mo?`, starting ${fmtD(PT.mo)}`:`, ${fmtD(months[0])} to ${fmtD(months[11])}`}`;
   return `<section style="margin-top:26px"><header><h2>When ${K.many} run, month by month</h2><span class="meta">${Wc} schools · runs starting each month, as schools publish them${PT.q?` · matching “${esc(PT.q)}”`:""} · click a cell or a school for its runs</span></header>
     <p class="meta" style="max-width:780px;margin:0 0 12px">${dated} of the ${inView.length} ${K.many} at ISB and the ${W} schools publish a date for a future run${now?`, and ${now} more are under way now`:""}. The rest count under “No date”; hover over the number for when each last ran.</p>
@@ -1385,7 +1387,7 @@ function changesSchool(slug,q={}){
   const fieldCell=c=>`${nameCell(c)}<span class="c was">${wShow(c,c.b)}</span><span class="c now">${wShow(c,c.a)}</span><span class="c">${wDelta(c)}</span><span class="c hm">${wWhen(c)}</span>`;
   const body=
     sec("new","New programmes",cat("new"),["Programme","","Format and fee","When"],C4,
-      c=>`${nameCell(c)}<span class="c">${wDelta(c)}</span><span class="c">${c.p?esc([c.p.f,c.p.inr?lakh(c.p.inr):""].filter(Boolean).join(", ")):c.lr?esc([c.lr.f,c.lr.fee].filter(Boolean).join(", ")):""}</span><span class="c hm">${wWhen(c)}</span>`)+
+      c=>`${nameCell(c)}<span class="c">${wDelta(c)}</span><span class="c">${c.p?esc([c.p.f,feeOf(c.p)?lakh(feeOf(c.p)):""].filter(Boolean).join(", ")):c.lr?esc([c.lr.f,c.lr.fee].filter(Boolean).join(", ")):""}</span><span class="c hm">${wWhen(c)}</span>`)+
     sec("renamed","Renamed",cat("renamed"),["Programme, as now named","","Before","When"],C4,
       c=>`${nameCell(c)}<span class="c">${wDelta(c)}</span><span class="c was">${esc(c.b)}</span><span class="c hm">${wWhen(c)}</span>`)+
     sec("gone","Gone or likely discontinued",cat("gone"),["Programme","","Evidence","When"],C4,
@@ -1433,7 +1435,7 @@ function find(qs){
   const tops=D.topics.filter(t=>hit([t.n,t.st,t.th].join(" ").toLowerCase(),qs)).slice(0,5).map(t=>({h:`#/topic/${t.id}`,n:t.n,s:`Topic · ${DEM(t)} demand · ${plural(t.peers,"other school")}`}));
   const sch=D.schools.filter(s=>hit((s.n+" "+s.l).toLowerCase(),qs)).slice(0,3).map(s=>({h:`#/school/${s.s}`,n:s.n,s:`Full portfolio · ${D.progs.filter(p=>p.sc===s.s).length} programmes`}));
   const pr=D.progs.filter(p=>hit([p.n,T[p.t].n,SC[p.sc].l,SC[p.sc].n,p.pt].join(" ").toLowerCase(),qs))
-    .sort((a,b)=>(a.sc==="isb"?0:1)-(b.sc==="isb"?0:1)).slice(0,7).map(p=>({h:`#/p/${p.i}`,n:p.n,s:`${SC[p.sc].l} · ${p.f} · ${p.inr?lakh(p.inr):"fee not published"}`}));
+    .sort((a,b)=>(a.sc==="isb"?0:1)-(b.sc==="isb"?0:1)).slice(0,7).map(p=>({h:`#/p/${p.i}`,n:p.n,s:`${SC[p.sc].l} · ${p.f} · ${feeOf(p)?lakh(feeOf(p)):"fee not published"}`}));
   const la=D.launches?D.launches.rows.filter(r=>hit([r.n,SC[r.sc].l].join(" ").toLowerCase(),qs)).slice(0,3).map(r=>({h:`#/launches?q=${encodeURIComponent(qs)}`,n:r.n,s:`New at ${SC[r.sc].l} · ${r.ld?fmtD(r.ld):"launch date not published"}`})):[];
   hitOn=0; let i=0;
   const g=(h,l)=>l.length?`<div class="g">${h}</div>`+l.map(x=>`<a href="${x.h}" data-i="${i}" class="${i++===0?"on":""}">${esc(x.n)}<span>${esc(x.s)}</span></a>`).join(""):"";

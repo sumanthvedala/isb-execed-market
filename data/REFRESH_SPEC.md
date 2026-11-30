@@ -8,15 +8,30 @@ this order, and the refresh is not finished until all are done.
 
 The dashboard can only show programmes that are in the catalogues, so every refresh starts here.
 
-1. For each school in `data/catalogue_index.csv`, open its listing pages (programme finder, calendar,
-   "all programmes" page). Where a school has no listing recorded, find it and add it to the file.
-2. Compare what is listed with the school's catalogue CSV. For each programme we do not hold, add a row
-   with `provenance=catalogue-capture` and today's `last_verified`, filled from its own page by the format
-   rules in `data/CATALOGUE_SPEC.md`. Set `is_new_2025_26` to Y if the page says it is new or announces its
-   first cohort.
-3. A listed programme we already hold under a slightly different name is the same programme: update its
+1. Run `python scripts/coverage_audit.py` and work down `outputs/coverage_queue.csv` first: for each school
+   with no listing, and each site that sells a school's programmes with no listing recorded on it, find
+   the listing page and add it to `data/catalogue_index.csv`. A school sells on more than one site: its
+   executive-education site, its own digital arm (IIMBx for IIM-B, online.iima.ac.in for IIM-A, ISB Online),
+   and partner storefronts (Emeritus, Jaro, TimesPro, Imarticus, Talentedge, upGrad and the like). Record
+   every one; one listing per school is how IIM-B's IIMBx programmes were missed until 30 Nov 2026.
+   For each `launch not in catalogue` row, find the programme on the school's or partner's site, add it
+   (or, if we hold it under another name, note that in `source_note`), and record that site's listing.
+2. The audit only sees sites we already hold a programme from. On the first refresh of each month, also
+   open each Indian school's home page and its executive-education and online-learning menus, and search
+   the web for "<school> online certificate programme" and "<school> executive programme"; record any
+   site that sells the school's programmes and has no listing yet.
+3. For each school in `data/catalogue_index.csv`, open its listing pages (programme finder, calendar,
+   "all programmes" page) and record `last_checked`.
+4. Compare what is listed with the school's catalogue CSV. For each programme we do not hold, add a row
+   with today's `last_verified`, filled from its own page by the format rules in `data/CATALOGUE_SPEC.md`.
+   Use `provenance=catalogue-capture`, except for programmes on a listing recorded for the first time in
+   this refresh: use `provenance=catalogue-backfill`, so What changed logs them as our catch-up and not
+   as launches (the school may have sold them for months). Set `is_new_2025_26` to Y if the page says it
+   is new or announces its first cohort.
+5. A listed programme we already hold under a slightly different name is the same programme: update its
    name only if the school has renamed it, and say so in `source_note`.
-4. Up to 40 fetches. Record `last_checked` for each listing you opened.
+6. Up to 20 fetches for steps 1 and 2 and 40 for the listings. Record `last_checked` for each listing you
+   opened. Coverage gaps you do not reach stay in the queue for next week.
 
 ## Pass 1: fill what is missing
 
@@ -150,8 +165,12 @@ the same; left alone, the old name reads as discontinued and the new one as a se
    queued, and how many programmes pass 3 re-checked and found changed. It shows in the Log on the
    dashboard's What changed tab. Programme adds, drops and repricing are detected automatically
    (scripts/what_changed.py); do not log those by hand.
-2. Commit to `main` as "Weekly gap-fill YYYY-MM-DD". The push re-runs the Action, which
-   rebuilds the dashboard and the drift check.
+2. Commit as "Weekly gap-fill YYYY-MM-DD" on the branch `weekly-refresh`, push that branch and open
+   (or update) a pull request to `main` titled "Weekly refresh YYYY-MM-DD", with this week's report as
+   its description. Never push to `main`. Nothing goes live until someone merges the pull request;
+   the merge re-runs the Action, which rebuilds the dashboard and the drift check. The scheduled task
+   that runs this refresh fires every Monday at 03:34 UTC into one standing cloud session that has
+   this repository attached; its instructions give the branch steps.
 
 ## Budget
 
@@ -177,8 +196,8 @@ Every queue is ordered so the programmes that matter most come first.
 ## Network
 
 The environment running this task must be allowed to reach the schools' domains:
-execed.isb.edu, online.isb.edu, exed.iima.ac.in, eep.iimb.ac.in, www.iimcal.ac.in,
-iimidr.ac.in, iimk.ac.in, www.iiml.ac.in, executive-education.spjain.co.in, www.exed.hbs.edu,
+execed.isb.edu, online.isb.edu, exed.iima.ac.in, eep.iimb.ac.in, iimbx.iimb.ac.in, online.iimbx.edu.in,
+www.iimcal.ac.in, iimidr.ac.in, iimk.ac.in, www.iiml.ac.in, executive-education.spjain.co.in, www.exed.hbs.edu,
 www.hec.edu, www.imd.org, www.insead.edu, www.kellogg.northwestern.edu, www.london.edu,
 www.gsb.stanford.edu, executiveeducation.wharton.upenn.edu, *.emeritus.org, timespro.com,
 www.jaroeducation.com, imarticus.org.

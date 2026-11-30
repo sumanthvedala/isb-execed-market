@@ -23,7 +23,9 @@ record (basis 'school' or 'ours'):
   - a link is always ours;
   - the likely-discontinued mark, and a programme no longer listed, are the school's;
   - a programme newly listed is the school's when it came from the school's own
-    listing (provenance catalogue-capture), ours when it came from a workbook or sheet;
+    listing (provenance catalogue-capture), ours when it came from a workbook or sheet,
+    or from a listing we read for the first time (provenance catalogue-backfill): a
+    programme we had never looked for is not a launch;
   - a rename confirmed in data/renames.csv (scripts/apply_renames.py) is one change,
     'renamed', on the programme's new name, not the old one gone and a new one listed.
     The old name's earlier changes (a likely-discontinued mark, say) stay in the log
@@ -246,9 +248,12 @@ def diff(old, new, date, rechecked=None, renamed=None, prev_run=''):
         # newly on a school's listing: not there at the previous weekly run, if that was recent
         sb = prev_run if on_listing and prev_run and \
             (datetime.date.fromisoformat(date) - datetime.date.fromisoformat(prev_run)).days <= 14 else ''
-        add(k, s, 'listed', 'added', '', s['name'], 'school' if on_listing else 'ours',
-            'new launch' if launch else ('from the school\'s listing' if on_listing
-                                         else f"from {s['provenance'].replace('-', ' ')}"),
+        if s['provenance'] == 'catalogue-backfill':
+            why = 'first read on a listing we had not read before: the date is when we found it, not when the school launched it'
+        else:
+            why = 'new launch' if launch else ('from the school\'s listing' if on_listing
+                                                else f"from {s['provenance'].replace('-', ' ')}")
+        add(k, s, 'listed', 'added', '', s['name'], 'school' if on_listing else 'ours', why,
             sb, seen(None, s)[1])
     confirmed, ours = discontinued(), out_of_scope()
     for k in sorted(gone):

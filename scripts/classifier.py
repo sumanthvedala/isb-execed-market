@@ -225,7 +225,9 @@ _FACULTY = re.compile(r'faculty development|case teaching|case writing|case peda
                       r'teaching effectiveness|for teachers|teacher training|malaviya mission|'
                       r'management development programme for faculty', re.I)
 _DEGREE = re.compile(r'\bmaster of\b|\bmasters? in\b|(?<!mini )(?<!mini-)\be?mba\b|\bpgpx\b', re.I)
-_MOOC = re.compile(r'coursera|\bedx\b|edx\.org|^iimbx', re.I)
+# Coursera and edX listings only. IIMBx is IIM-B's digital arm: its edX courses are caught by
+# 'edx', but the certificates it sells on iimbx.iimb.ac.in and online.iimbx.edu.in are in scope.
+_MOOC = re.compile(r'coursera|\bedx\b|edx\.org', re.I)
 
 WEIGHT = {'key_topics': 1.0, 'school_category': 0.6, 'target_audience': 0.3}
 
