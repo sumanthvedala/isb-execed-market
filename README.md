@@ -33,7 +33,9 @@ people sign in with the account they have and nobody outside the tenant gets in.
 ISB against 15 schools (IIM-A, B, C, I, K, L, SP Jain; HBS, HEC, IMD, INSEAD, Kellogg, LBS,
 Stanford, Wharton) and 4 platforms (Emeritus, Imarticus, Jaro, TimesPro), listed in
 `data/schools.csv`. A platform listing carrying a school's brand is counted under the
-school, with the platform as partner. Coursera and edX courses are out of scope.
+school, with the platform as partner. Coursera and edX courses are out of scope; IIMBx, IIM-B's
+digital arm, is in scope for the certificates it sells on its own sites (iimbx.iimb.ac.in,
+online.iimbx.edu.in), though not for its edX MOOCs.
 
 The team's competitor sheet (the Power BI source) is merged in with
 `scripts/import_team_sheet.py`; see `data/REFRESH_SPEC.md`.
@@ -43,7 +45,7 @@ The team's competitor sheet (the Power BI source) is merged in with
 Every Monday at 02:00 UTC, and on any push that touches the data or scripts:
 
 `build_taxonomy.py` → `apply_renames.py` → `classify.py` → `check_classification.py` → `analyse.py` → `demand_index.py` → `refresh_queue.py` → `link_audit.py`
-→ `what_changed.py` → `rename_candidates.py` → `build_data.py` → `build_site.py` → `check_drift.py`
+→ `coverage_audit.py` → `what_changed.py` → `rename_candidates.py` → `build_data.py` → `build_site.py` → `check_drift.py`
 
 `check_drift.py` fails the build if any school's product count moved more than 10% against
 last month's snapshot, so a broken capture cannot silently rewrite the numbers. Changes on
@@ -181,6 +183,15 @@ is the audit trail.
 fee, format, duration or future start date, or a row nobody has confirmed on a live page.
 A Claude refresh session works through it, then through `outputs/link_queue.csv`
 (`data/REFRESH_SPEC.md`), and commits the fixes; that push re-runs the Action.
+
+New programmes are found only on the listing pages recorded in `data/catalogue_index.csv`.
+`coverage_audit.py` writes `outputs/coverage_queue.csv`: schools with no listing recorded, sites
+that sell a school's programmes with no listing recorded on them (a digital arm, a partner
+storefront), launches in the Product Team's register that match nothing we hold, and listings not read in 14 days, which means the refresh is not running or not
+being published. Pass 0 of the refresh works through it first. Programmes found on a listing read
+for the first time carry `provenance` `catalogue-backfill`, and What changed shows them as our
+catch-up, not as launches. This was added on 30 Nov 2026, when IIM-B's IIMBx programmes turned
+out never to have been captured: the only IIM-B listing recorded was eep.iimb.ac.in.
 
 ## Still to build
 

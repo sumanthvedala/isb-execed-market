@@ -287,7 +287,10 @@ def read_sheet(src=None):
                     stats['platform row re-attributed to its school'] += 1
             name = re.sub(r'\s*[-–]?\s*batch\s*-?\s*\d*\s*$', '', name, flags=re.I).strip()
         link = r['Source Link'].lower()
-        if 'coursera.org' in link or 'edx.org' in link or name.lower().startswith('iimbx'):
+        # an IIMBx-named row is an edX MOOC unless it links to IIMBx's own sites, where IIM-B
+        # sells certificate programmes that are in scope
+        iimbx_own = 'iimbx.iimb.ac.in' in link or 'online.iimbx.edu.in' in link
+        if 'coursera.org' in link or 'edx.org' in link or (name.lower().startswith('iimbx') and not iimbx_own):
             stats['dropped: coursera/edx'] += 1
             dropped.append((filed_under, slug, name, 'coursera/edx', r))
             continue

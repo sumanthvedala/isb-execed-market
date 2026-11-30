@@ -29,6 +29,7 @@ jobs:
           python scripts/demand_index.py
           python scripts/refresh_queue.py
           python scripts/link_audit.py
+          python scripts/coverage_audit.py
           python scripts/what_changed.py
           python scripts/rename_candidates.py
           python scripts/build_data.py
