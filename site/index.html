@@ -388,9 +388,9 @@ dialog.repd::backdrop{background:rgba(20,20,30,.35)}
       <select id="repK" required><option value="">Choose one</option></select></label>
     <label>Describe it
       <textarea id="repTxt" required placeholder="What does the dashboard show, and what is right? Paste the page or source that proves it, if you have one."></textarea></label>
-    <div class="act"><span class="meta">Opens a pre-filled issue on GitHub (you need a GitHub account). Issues are public, so leave out anything confidential.</span>
+    <div class="act"><span class="meta">Opens a pre-filled email in your mail app (Outlook) to the dashboard owner. Check it and press Send.</span>
       <button type="button" class="btn" id="repX" value="cancel">Cancel</button>
-      <button type="submit" class="btn" id="repGo" value="go">Open GitHub issue</button></div>
+      <button type="submit" class="btn" id="repGo" value="go">Open email</button></div>
   </form>
 </dialog>
 
@@ -1512,9 +1512,9 @@ $("foot").innerHTML=`<p>Built from ${D.schools.length} schools' and platforms' o
   <p><a href="#/changes">What changed</a> · refreshed ${esc(D.whatsnew.ran)} · next refresh ${esc(D.whatsnew.next)}</p>`;
 /* ---------- report a data-quality issue ----------
    Every programme row, programme page and section header gets a "Report issue" link. It opens
-   one form: pick what looks wrong, describe it, and the browser opens a pre-filled GitHub issue
-   carrying the programme's details (or the section and page), so the weekly refresh can check it. */
-const REPO_ISSUES="https://github.com/sumanthvedala/isb-execed-market/issues/new";
+   one form: pick what looks wrong, describe it, and the reader's mail app opens a pre-filled
+   email to REPORT_TO carrying the programme's details (or the section and page). No sign-in. */
+const REPORT_TO="sumanth_rssv@isb.edu";  // where reports go: one constant to change
 const REP_KINDS=[
   ["fee","Wrong or outdated fee"],["link","Wrong link (opens another programme, a dead page or a listing)"],
   ["classification","Wrong classification (theme, sub-theme or topic)"],["type","Wrong programme type (C-suite, blended, TFP, live online...)"],
@@ -1544,10 +1544,12 @@ $("repF").onsubmit=e=>{
   const k=$("repK").value, txt=$("repTxt").value.trim();
   if(!k){$("repK").focus();return;} if(!txt){$("repTxt").focus();return;}
   const kl=REP_KINDS.find(x=>x[0]===k)[1];
-  const body=[`**Issue type:** ${kl}`,"",`**What the reporter says:**`,txt,"","**Where on the dashboard:**",location.href,"",
-    "**What the dashboard shows:**",...repCtx.lines.map(([a,b])=>`- ${a}: ${b}`),"",`_Data refreshed ${D.whatsnew.ran}. Reported from the dashboard's "Report issue" form._`].join("\n");
-  const u=`${REPO_ISSUES}?title=${encodeURIComponent(`[Data quality] ${kl.split(" (")[0]}: ${repCtx.title}`.slice(0,240))}&labels=data-quality&body=${encodeURIComponent(body.slice(0,6000))}`;
-  window.open(u,"_blank","noopener"); $("repd").close();
+  const body=[`Issue type: ${kl}`,"","What is wrong:",txt,"","Where on the dashboard:",location.href,"",
+    "What the dashboard shows:",...repCtx.lines.map(([a,b])=>`- ${a}: ${String(b).slice(0,200)}`),"",`Data refreshed ${D.whatsnew.ran}. Sent from the dashboard's "Report issue" form.`].join("\n");
+  const subj=`[Data quality] ${kl.split(" (")[0]}: ${repCtx.title}`.slice(0,150);
+  // Outlook and some browsers cut long mailto links, so the body is capped
+  location.href=`mailto:${REPORT_TO}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body.slice(0,1500))}`;
+  $("repd").close();
 };
 const REP_CTX=new WeakMap();
 const mk=(el,where,label)=>{el.insertAdjacentHTML(where,`<button type="button" class="rep" aria-label="${esc(label)}">Report issue</button>`);
