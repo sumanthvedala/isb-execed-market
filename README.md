@@ -153,12 +153,13 @@ ground) on the right, hidden on screens narrower than 1,100 pixels.
 This repo and its Pages site are public. Anyone can download the font files from either.
 Check that ISB's Reckless licence covers that.
 
-## The two files a human edits
+## The files a human edits
 
 | File | What it does |
 | --- | --- |
 | `data/overrides.csv` | Pins a product to the right topic. All ISB products are pinned here, hand-verified, as are the TFP and CXO programmes, Indian and global, that the keyword engine misread (reviewed 23 Nov 2026). Add a row and the fix is permanent. The optional `secondary_topic` records a second theme a programme really teaches, so it is not read as absent from that theme. |
 | `data/classification_checks.csv` | Programmes whose theme (and topic) was settled by hand. `scripts/check_classification.py` fails the build if any of them is filed elsewhere, so a fixed mistake cannot come back. Add a row whenever you fix one. |
+| `data/fee_exclusions.csv` | Programmes whose fee is shown on their own row and page but left out of every median and fee comparison, because it is not priced as executive education (IIMBx's Rs 2,500 FinTech programme, subsidised by the Government of Karnataka). One row per programme, with the reason and who decided. |
 | `data/taxonomy.csv` | The 15 themes / 46 sub-themes / 230 topics and the keywords that match them. Edit via `scripts/build_taxonomy.py`. |
 
 How a programme is filed (`scripts/classifier.py`), first rule that applies wins: a hand

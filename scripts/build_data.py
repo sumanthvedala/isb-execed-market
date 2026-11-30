@@ -93,6 +93,17 @@ def inr(p):
     return round(a * fx[c]) if a and c in fx else None
 
 
+# programmes whose fee is shown on their own row and page but left out of every median and
+# fee comparison, because it is not priced as executive education (data/fee_exclusions.csv)
+FEE_EXCL = [(r['school_slug'], r['name_contains'].lower(), r['reason'])
+            for r in L('data/fee_exclusions.csv') if r['name_contains'].strip()]
+
+
+def fee_excluded(p):
+    n = p['programme_name'].lower()
+    return next((why for s, k, why in FEE_EXCL if s == p['school_slug'] and k in n), '')
+
+
 def weeks(p):
     w, d = num(p['duration_weeks']), num(p['duration_days'])
     return w if w else (round(d / 5, 1) if d else None)
@@ -260,7 +271,9 @@ for p in prog:
         'sc': p['school_slug'], 'n': p['programme_name'], 't': p['topic_id'], 'sec': p['secondary_topic_id'],
         'f': p['format'].split(';')[0].strip() or 'Unknown', 'lv': p['level'] or 'Unknown',
         'w': weeks(p), 'dd': num(p['duration_days']), 'dr': clip(g(p, 'duration_raw'), 50),
-        'inr': inr(p), 'fr': clip(g(p, 'fee_raw'), 46),
+        # an excluded fee moves to 'inrx': medians and comparisons read 'inr' only
+        'inr': None if fee_excluded(p) else inr(p), 'fr': clip(g(p, 'fee_raw'), 46),
+        **({'inrx': inr(p), 'fxo': fee_excluded(p)} if fee_excluded(p) else {}),
         'pt': p['partner'], 'nw': 1 if (p['is_new'] or '').upper().startswith('Y') else 0,
         **timing(p),
         'cap': g(p, 'capstone'), 'imm': g(p, 'campus_immersion'), 'iv': g(p, 'industry_visit'),
@@ -404,7 +417,7 @@ d = {'asof': datetime.date.today().strftime('%d %b %Y'),
      'themes': list(dict.fromkeys(t['theme'] for t in tax)),
      'topics': topics, 'progs': progs, 'changes': changes, 'whatsnew': whatsnew, 'launches': launches, 'wc': wc,
      'fx': {k: v for k, v in fx.items() if k != 'INR'}, 'fxDate': L('data/fx.csv')[0]['set_on'],
-     'quality': {'queue': len(q), 'links': len(lq), 'noPage': nopage, 'noFee': sum(1 for p in progs if p['inr'] is None),
+     'quality': {'queue': len(q), 'links': len(lq), 'noPage': nopage, 'noFee': sum(1 for p in progs if p['inr'] is None and p.get('inrx') is None),
                  'noStart': sum(1 for p in progs if not p['ns']),
                  'fromSheet': sum(1 for p in progs if p['prov'] == 'team-sheet'),
                  'gone': sum(1 for p in progs if p['gone']),

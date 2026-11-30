@@ -12,7 +12,7 @@ school, school_slug, region (India|Global), programme_name, url, school_category
 Format rules (checked against each delivery site, 17 Nov 2026)
 - Live Online: taught live by faculty in a virtual classroom.
 - Online: a cohort course with a start date and weekly deadlines, mostly recorded content with some live sessions (Emeritus, GetSmarter, HEC, IMD, LBS, INSEAD and IIM partner online programmes). Not self-paced.
-- Self-paced Online: only when the page says the learner can enrol at any time, with no cohort (Stanford GSB on-demand, Wharton Online certificates, IIM-A online@iima courses).
+- Self-paced Online: only when the page says the learner can enrol at any time, with no cohort (Stanford GSB on-demand, Wharton Online certificates, IIM-A online@iima courses). One exception: a bundle of recorded MOOCs with monthly intakes and no live sessions is Self-paced Online, not Online (IIMBx microprogrammes, decided 30 Nov 2026).
 - ISB: use ISB's own label from its page. ISB runs no self-paced programmes; "live-online and self-paced" is Live Online.
 - The dashboard derives a programme type from format and length (scripts/build_data.py): C-suite, Blended, Live online (12 weeks or more online), TFP campus (two weeks or less on campus; `duration_days` decides where it is filled, 14 or fewer), TFP online (under 12 weeks online), On campus (campus, more than two weeks), Self-paced. Fill `duration_days` with the days on campus, adding up the modules ("2 x 2 weeks" is 20), not the calendar span. TFP is ISB's term for topic-focused programmes.
 
