@@ -4,6 +4,10 @@ The GitHub Action runs every Monday and recomputes everything from `data/catalog
 It cannot read school websites. This task is the part that does. It makes five passes, in
 this order, and the refresh is not finished until all are done.
 
+## Before the passes: reported data-quality issues
+
+Check the dashboard's "Report issue" emails every week: search the inbox of sumanth_rssv@isb.edu (the `REPORT_TO` address in `site/dashboard.tpl.html`) for subjects starting "[Data quality]" received since the last refresh, verify each against the school's or partner's own page before changing anything (a report is a lead, not evidence), fix what the page confirms, and list every report in the pull request as fixed, not confirmed, or not reached; if the session cannot read that inbox, say so at the top of the report.
+
 ## Pass 0: find programmes we do not hold yet
 
 The dashboard can only show programmes that are in the catalogues, so every refresh starts here.

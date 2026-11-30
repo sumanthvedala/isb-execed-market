@@ -341,6 +341,23 @@ footer a{color:#fff;text-decoration-color:var(--teal)}
 @media (max-width:860px){.drill .dg{grid-template-columns:1fr}.kp{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.mxw{display:none}.mxm{display:block}.drill{padding:16px 14px}#ptml{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* report a data-quality issue: a quiet link on every programme and section, one shared form */
+.rep{appearance:none;border:0;background:none;padding:0;margin-left:10px;cursor:pointer;font:inherit;font-size:12px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule);white-space:nowrap}
+.rep:hover,.rep:focus-visible{color:var(--isb);text-decoration-color:currentColor}
+section>header .rep{margin-left:auto;align-self:center}
+.golinks .rep{font-size:14px}
+.rep-page{display:block;margin:6px 0 0;font-size:13px}
+h2+.rep,h3+.rep{display:inline-block;margin:0 0 8px}
+dialog.repd{border:1px solid var(--rule);border-radius:10px;padding:0;max-width:560px;width:calc(100% - 32px);color:var(--ink);background:var(--paper)}
+dialog.repd::backdrop{background:rgba(20,20,30,.35)}
+.repd form{padding:22px 24px;display:grid;gap:14px}
+.repd h2{margin:0;font-size:20px}
+.repd label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.repd select,.repd textarea{font:inherit;font-size:15px;font-weight:400;padding:9px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)}
+.repd textarea{min-height:120px;resize:vertical}
+.repd .ctx{font-size:13px;color:var(--ink-2);background:var(--wash);border-radius:6px;padding:10px 12px;white-space:pre-wrap;max-height:150px;overflow:auto}
+.repd .act{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.repd .act .meta{flex:1 1 100%;margin:0}
 </style>
 </head>
 <body>
@@ -362,6 +379,20 @@ footer a{color:#fff;text-decoration-color:var(--teal)}
 <main class="wrap" id="view"></main>
 
 <footer class="wrap" id="foot"></footer>
+
+<dialog class="repd" id="repd" aria-labelledby="repT">
+  <form method="dialog" id="repF">
+    <h2 id="repT">Report a data quality issue</h2>
+    <div class="ctx" id="repCtx"></div>
+    <label>What looks wrong?
+      <select id="repK" required><option value="">Choose one</option></select></label>
+    <label>Describe it
+      <textarea id="repTxt" required placeholder="What does the dashboard show, and what is right? Paste the page or source that proves it, if you have one."></textarea></label>
+    <div class="act"><span class="meta">Opens a pre-filled email in your mail app (Outlook) to the dashboard owner. Check it and press Send.</span>
+      <button type="button" class="btn" id="repX" value="cancel">Cancel</button>
+      <button type="submit" class="btn" id="repGo" value="go">Open email</button></div>
+  </form>
+</dialog>
 
 <script>
 (async () => {
@@ -1479,6 +1510,100 @@ document.addEventListener("click",e=>{const r=e.target.closest("[data-go]");if(r
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.go)location.hash=e.target.dataset.go;});
 $("foot").innerHTML=`<p>Built from ${D.schools.length} schools' and platforms' own catalogues, ${D.quality.signals} published demand signals and the Product Team's register of new launches. ISB's programmes are checked against live pages; other schools' catalogues are captured in bulk and tagged by keyword, so their counts are indicative. There is no ISB enrolment, revenue or feedback data here. Fees in other currencies use fixed planning rates set on ${esc(D.fxDate)}. Out of scope: degree programmes, custom programmes, Coursera and edX.</p>
   <p><a href="#/changes">What changed</a> · refreshed ${esc(D.whatsnew.ran)} · next refresh ${esc(D.whatsnew.next)}</p>`;
+/* ---------- report a data-quality issue ----------
+   Every programme row, programme page and section header gets a "Report issue" link. It opens
+   one form: pick what looks wrong, describe it, and the reader's mail app opens a pre-filled
+   email to REPORT_TO carrying the programme's details (or the section and page). No sign-in. */
+const REPORT_TO="sumanth_rssv@isb.edu";  // where reports go: one constant to change
+const REP_KINDS=[
+  ["fee","Wrong or outdated fee"],["link","Wrong link (opens another programme, a dead page or a listing)"],
+  ["classification","Wrong classification (theme, sub-theme or topic)"],["type","Wrong programme type (C-suite, blended, TFP, live online...)"],
+  ["format","Wrong format (campus, live online, online cohort, self-paced, blended)"],["duration","Wrong duration"],
+  ["dates","Wrong or missing start date or schedule"],["level","Wrong level or target audience"],["partner","Wrong or missing delivery partner"],
+  ["school","Listed under the wrong school"],["status","Shown as discontinued but still on sale, or the reverse"],
+  ["launch","Wrong new-launch flag or launch date"],["rename","Renamed programme shown as two programmes, or the wrong rename"],
+  ["duplicate","Duplicate programme"],["missing","Programme missing from the dashboard"],["out-of-scope","Should not be here (degree, custom or out-of-scope programme)"],
+  ["name","Wrong programme name"],["chart","Chart, count or median looks wrong"],["demand","Demand signal or topic score looks wrong"],["other","Something else"]];
+let repCtx=null;
+$("repK").innerHTML+=REP_KINDS.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");
+const progCtx=p=>{const t=T[p.t],l=links(p)[0];return {title:`${SC[p.sc].n}: ${p.n}`,lines:[
+  ["School",SC[p.sc].n],["Programme",p.n],["Link on record",l?l[1]:"none"],["Fee as published",p.fr||"not published"],
+  ["Format",p.f],["Duration",p.dr||len(p)||""],["Programme type",(KINDS.find(k=>k[0]===kindOf(p))||[])[1]||""],
+  ["Topic",t?`${t.th} > ${t.st} > ${t.n}`:""],["Level",p.lv],["Delivered with",p.pt||"the school itself"],
+  ["Next run",p.ns||p.nd||""],["Status",p.gone?"likely discontinued: "+p.gone:"on sale"]].filter(x=>x[1])};};
+const secCtx=h=>{const v=document.querySelector("#view h1");const pg=v?v.textContent.trim():document.title;
+  return {title:`${pg}: ${h.textContent.trim()}`,lines:[["Page",pg],["Section",h.textContent.trim()]]};};
+function openRep(ctx){
+  repCtx=ctx; $("repK").value=ctx.kind||""; $("repTxt").value="";
+  $("repCtx").textContent=ctx.lines.map(([k,v])=>`${k}: ${v}`).join("\n");
+  const d=$("repd"); if(d.showModal) d.showModal(); else d.setAttribute("open",""); $("repK").focus();
+}
+$("repX").onclick=()=>$("repd").close();
+$("repF").onsubmit=e=>{
+  e.preventDefault();
+  const k=$("repK").value, txt=$("repTxt").value.trim();
+  if(!k){$("repK").focus();return;} if(!txt){$("repTxt").focus();return;}
+  const kl=REP_KINDS.find(x=>x[0]===k)[1];
+  const body=[`Issue type: ${kl}`,"","What is wrong:",txt,"","Where on the dashboard:",location.href,"",
+    "What the dashboard shows:",...repCtx.lines.map(([a,b])=>`- ${a}: ${String(b).slice(0,200)}`),"",`Data refreshed ${D.whatsnew.ran}. Sent from the dashboard's "Report issue" form.`].join("\n");
+  const subj=`[Data quality] ${kl.split(" (")[0]}: ${repCtx.title}`.slice(0,150);
+  // Outlook and some browsers cut long mailto links, so the body is capped
+  location.href=`mailto:${REPORT_TO}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body.slice(0,1500))}`;
+  $("repd").close();
+};
+const REP_CTX=new WeakMap();
+const mk=(el,where,label)=>{el.insertAdjacentHTML(where,`<button type="button" class="rep" aria-label="${esc(label)}">Report issue</button>`);
+  return where==="afterend"?el.nextElementSibling:el.lastElementChild;};
+const repBtn=(attr,label)=>`<button type="button" class="rep" ${attr} aria-label="${esc(label)}">Report issue</button>`;
+// add the links after every render; the observer only adds what is missing, so it settles at once
+function decorateRep(){
+  document.querySelectorAll('#view [data-go^="#/p/"]').forEach(r=>{
+    if(r.querySelector(".rep")) return;
+    const i=r.dataset.go.slice(4), p=D.progs[+i]; if(!p) return;
+    const host=r.querySelector(".n")||r.querySelector("td")||r;
+    host.insertAdjacentHTML("beforeend",repBtn(`data-rep-p="${i}"`,`Report a data quality issue with ${p.n}`));
+  });
+  const pm=location.hash.match(/^#\/p\/(\d+)/), gl=document.querySelector("#view .golinks");
+  if(pm&&gl&&!gl.querySelector(".rep")) gl.insertAdjacentHTML("beforeend",repBtn(`data-rep-p="${pm[1]}"`,"Report a data quality issue with this programme"));
+  // launch-register rows and What changed entries: the row's own text is the context
+  const pgName=()=>{const v=document.querySelector("#view h1");return v?v.textContent.trim():document.title;};
+  const txt=e=>{if(!e) return ""; const c=e.cloneNode(true); c.querySelectorAll(".mark,.rep").forEach(x=>x.remove()); return c.textContent.replace(/\s+/g," ").trim();};
+  document.querySelectorAll("#view details.r>summary").forEach(sm=>{
+    if(sm.querySelector(".rep")) return; const n=sm.querySelector(".n"); if(!n) return; const a=n.querySelector("a[href]");
+    const b=mk(sm.querySelector(".n"),"beforeend",`Report a data quality issue with ${txt(n)}`);
+    REP_CTX.set(b,()=>({title:`New launch: ${txt(n)}`,lines:[["Page",pgName()],["Launch",txt(n)],["Details",txt(sm.querySelector(".s"))],["Row",txt(sm)],["Link on record",a?a.href:"none"]].filter(x=>x[1])}));
+  });
+  document.querySelectorAll("#view li").forEach(li=>{
+    if(li.querySelector(".rep")||li.closest("nav,.hits")||!li.querySelector("b")) return;
+    const card=li.closest("section,div"), h=card&&card.querySelector("h2,h3");
+    const b=mk(li,"beforeend",`Report a data quality issue with ${txt(li.querySelector("b"))}`);
+    REP_CTX.set(b,()=>({title:`${txt(li.querySelector("b"))}`,lines:[["Page",pgName()],["Group",txt(h)],["Entry",txt(li)]].filter(x=>x[1])}));
+  });
+  // headings outside a section header (chart blocks): a link right after the heading
+  document.querySelectorAll("#view h2,#view h3").forEach(h=>{
+    if(h.closest("a,header,summary,dialog")) return; const nx=h.nextElementSibling; if(nx&&nx.classList.contains("rep")) return;
+    const b=mk(h,"afterend",`Report a data quality issue in ${txt(h)}`);
+    REP_CTX.set(b,()=>({title:`${pgName()}: ${txt(h)}`,lines:[["Page",pgName()],["Section",txt(h)]]}));
+  });
+  // every page: one link by the page title, for whatever has no closer link (tiles, headline figures)
+  const h1=document.querySelector("#view h1");
+  if(h1&&!document.querySelector("#view .rep-page")){
+    const b=mk(h1,"afterend","Report a data quality issue on this page"); b.classList.add("rep-page"); b.textContent="Report an issue on this page";
+    REP_CTX.set(b,()=>({title:pgName(),lines:[["Page",pgName()]]}));
+  }
+  document.querySelectorAll("#view section>header").forEach(h=>{
+    if(h.querySelector(":scope>.rep")) return; const t=h.querySelector("h2,h3"); if(!t||!t.textContent.trim()) return;
+    h.insertAdjacentHTML("beforeend",repBtn("data-rep-s",`Report a data quality issue in ${t.textContent.trim()}`));
+  });
+}
+let repQ=0; new MutationObserver(()=>{if(!repQ) repQ=requestAnimationFrame(()=>{repQ=0;decorateRep();});}).observe($("view"),{childList:true,subtree:true});
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".rep"); if(!b) return; e.preventDefault(); e.stopPropagation();
+  if(REP_CTX.has(b)) openRep(REP_CTX.get(b)());
+  else if(b.dataset.repP!=null) openRep(progCtx(D.progs[+b.dataset.repP]));
+  else { const h=b.closest("header"), t=h&&h.querySelector("h2,h3"); openRep(secCtx(t||b)); }
+},true);
+
 route();
 
 })().catch(err => {
