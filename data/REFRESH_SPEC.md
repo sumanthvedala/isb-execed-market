@@ -177,8 +177,8 @@ Every queue is ordered so the programmes that matter most come first.
 ## Network
 
 The environment running this task must be allowed to reach the schools' domains:
-execed.isb.edu, online.isb.edu, exed.iima.ac.in, eep.iimb.ac.in, www.iimcal.ac.in,
-iimidr.ac.in, iimk.ac.in, www.iiml.ac.in, executive-education.spjain.co.in, www.exed.hbs.edu,
+execed.isb.edu, online.isb.edu, exed.iima.ac.in, eep.iimb.ac.in, iimbx.iimb.ac.in, online.iimbx.edu.in,
+www.iimcal.ac.in, iimidr.ac.in, iimk.ac.in, www.iiml.ac.in, executive-education.spjain.co.in, www.exed.hbs.edu,
 www.hec.edu, www.imd.org, www.insead.edu, www.kellogg.northwestern.edu, www.london.edu,
 www.gsb.stanford.edu, executiveeducation.wharton.upenn.edu, *.emeritus.org, timespro.com,
 www.jaroeducation.com, imarticus.org.
