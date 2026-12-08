@@ -340,6 +340,19 @@ footer a{color:#fff;text-decoration-color:var(--teal)}
 .st .thm{font-size:13px;color:var(--ink-2);min-width:220px}
 @media (max-width:860px){.drill .dg{grid-template-columns:1fr}.kp{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.mxw{display:none}.mxm{display:block}.drill{padding:16px 14px}#ptml{display:none}}
+/* opportunities: one call per cell, by fixed rules; colour carries the call and the label repeats it */
+.om td.oc{height:auto;min-width:118px}
+.om td.oc>button{padding:7px 6px;line-height:1.25}
+.om .ocl{display:block;font-weight:600;font-size:13px}
+.om td.oc small{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.ok-gap{background:#ffe7d3}.ok-first{background:#d6f8f1}.ok-defend{background:#dfe7ff}.ok-lead{background:var(--isb);color:#fff}.ok-hold{background:var(--ivory)}
+.om td.ok-lead small{color:rgba(255,255,255,.8)}
+.om td.oc.ok-gap{box-shadow:inset 0 0 0 2px var(--coral)}
+i.ok-gap,i.ok-first,i.ok-defend,i.ok-lead,i.ok-hold,i.opk{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+.ocm{display:inline-block;font:600 12px/1.2 var(--sans);padding:4px 8px;white-space:nowrap}
+.mxm .ocm{text-align:right}
+/* a tooltip for chart marks and matrix cells: data-tip holds its HTML */
+.tip{position:fixed;z-index:50;pointer-events:none;max-width:320px;background:var(--paper);color:var(--ink);border:1px solid var(--isb);padding:8px 10px;font-size:13px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* report a data-quality issue: a quiet link on every programme and section, one shared form */
 .rep{appearance:none;border:0;background:none;padding:0;margin-left:10px;cursor:pointer;font:inherit;font-size:12px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule);white-space:nowrap}
@@ -366,7 +379,7 @@ dialog.repd::backdrop{background:rgba(20,20,30,.35)}
     <a class="brand" href="#/" aria-label="ISB Executive Education, market intelligence"><img src="brand/logo-white.webp" alt="ISB Executive Education" width="640" height="146"><span>Market intelligence</span></a>
     <nav class="main" id="nav">
       <a href="#/">Search</a><a href="#/schools/india">Indian schools</a><a href="#/schools/global">Global schools</a>
-      <a href="#/types">Programme types</a><a href="#/launches">New launches</a><a href="#/test">Test an idea</a><a href="#/changes">What changed</a>
+      <a href="#/types">Programme types</a><a href="#/opportunities">Opportunities</a><a href="#/launches">New launches</a><a href="#/test">Test an idea</a><a href="#/changes">What changed</a>
     </nav>
     <div class="find" role="search">
       <input type="search" id="find" placeholder="Find a topic, programme or school" aria-label="Find" autocomplete="off">
@@ -513,15 +526,25 @@ function strip(list,mark){
   </svg>`;
 }
 
+/* what a row is, beyond its name (scripts/dedupe.py): a batch number of 2 or more means the
+   school is running the programme again, not launching it; a specialisation is one track of
+   a parent programme; a flagship is the school's own label; "also listed as" names the rows
+   folded into this one because they are the same programme */
+const ordinal=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+const roleTags=p=>[p.bt>=2?`<span class="mark rerun" title="The name carries a batch number: the school has run this programme before">${ordinal(p.bt)} batch</span>`:"",
+  p.role==="specialisation"?`<span class="mark" title="${esc(p.par?"A specialisation of "+p.par:"A specialisation of a parent programme")}">specialisation</span>`:"",
+  p.role==="flagship"?`<span class="mark" title="The school files it under its flagship programmes">flagship</span>`:""].join("");
+const akaLine=p=>p.aka&&p.aka.length?`also listed as ${p.aka.map(esc).join("; ")}`:"";
+
 /* one row pattern for programmes everywhere */
 const COMPACT="--cols:minmax(0,1fr) 92px 78px 70px", COMPACT_D="--cols:minmax(0,1fr) 92px 78px 70px 140px";
 function progRow(p,opt={}){
   const s=SC[p.sc];
   const sub=[opt.noSchool?"":esc(s.l),p.pt?`with ${esc(p.pt)}`:"",p.sc==="isb"&&p.cat?`ISB: ${esc(p.cat)}`:"",opt.topic?esc(T[p.t].n):"",
-    p.sch?`class pattern: ${esc(p.sch)}`:""].filter(Boolean).join(" · ");
+    p.sch?`class pattern: ${esc(p.sch)}`:"",akaLine(p)].filter(Boolean).join(" · ");
   const dates=!opt.compact||opt.dates;
   return `<div class="r ${p.sc==="isb"&&!opt.noSchool?"isbrow":""}" data-go="#/p/${p.i}" tabindex="0" style="${opt.compact?(opt.dates?COMPACT_D:COMPACT):""}">
-    <span><div class="n">${nameLink(p)}${newTag(p.launch)}${p.new?'<span class="mark">added this month</span>':""}${goneTag(p)}</div>
+    <span><div class="n">${nameLink(p)}${newTag(p.launch)}${p.new?'<span class="mark">added this month</span>':""}${roleTags(p)}${goneTag(p)}</div>
       <div class="s">${sub}</div></span>
     <span class="c hm">${esc({"Self-paced Online":"Self-paced","Online":"Online cohort"}[p.f]||p.f)}</span><span class="c hm">${len(p)}</span>
     <span class="c">${feeOf(p)?lakh(feeOf(p)):"—"}</span>${dates?`<span class="c hm">${whenCell(p)}</span>`:""}</div>`;
@@ -570,7 +593,8 @@ function programme(i){
     `${p.gone?`<p class="explain gone read"><b>Likely discontinued:</b> ${esc(p.gone)}. It still counts in topic and fee comparisons until a refresh confirms it, so check before quoting it.</p>`:""}
     <dl class="facts">${row("Format",esc(p.f))}${row("Duration",esc(p.dr||(p.w?wk(p.w):"")))}${row("Fee as published",esc(p.fr))}${p.fxo?row("Fee comparisons",esc("Left out of medians and fee comparisons. "+p.fxo)):""}
       ${row("Level",esc(LV(p.lv)))}${row("Next run",p.ns?fmtRun(p.ns,p.ne)+(p.nx&&p.nx.length?`<br><span class="meta">then ${p.nx.map(r=>fmtRun(r[0],r[1])).join("; ")}</span>`:""):p.cur?`under way, to ${fmtD(p.cur[1]||p.cur[0])}`:esc(p.nd))}
-      ${row("Last run",p.ls?fmtRun(p.ls,p.le):"")}${row("Class pattern",esc(p.sch))}${row("Delivered with",esc(p.pt))}${row("Includes",feats.join(", "))}${row("Theme",esc(t.th))}</dl>
+      ${row("Last run",p.ls?fmtRun(p.ls,p.le):"")}${p.bt?row("Batch",`${ordinal(p.bt)} batch${p.bt>=2?" (run before; not a new launch)":""}`):""}${p.role?row("Listed as",p.role==="specialisation"?`a specialisation${p.par?" of "+esc(p.par):""}`:"one of the school's flagship programmes"):""}${row("Class pattern",esc(p.sch))}${row("Delivered with",esc(p.pt))}${row("Includes",feats.join(", "))}${row("Theme",esc(t.th))}</dl>
+    ${p.aka?`<p class="explain read"><b>Listed more than once.</b> The school's catalogue or the team's sheet also has this programme as ${andList(p.aka.map(a=>`“${esc(a)}”`))}. It is shown and counted once. <span class="meta">${esc(p.dup||"")}</span></p>`:""}
     ${p.ta?`<p class="read"><span class="meta">For </span>${esc(p.ta)}</p>`:""}
     ${p.kt?`<p class="read"><span class="meta">Teaches </span>${esc(p.kt.split(";").map(x=>x.trim()).filter(Boolean).join(", "))}</p>`:""}
     ${strip([p,...rp])}
@@ -726,7 +750,7 @@ const passes=F=>p=>{const t=T[p.t];
   if(F.f&&p.ty!==F.f)return false; if(F.lv&&LV(p.lv)!==F.lv)return false;
   if(F.fee){if(F.fee==="none"){if(feeOf(p)!=null)return false;}else if(!inR(feeOf(p),F.fee))return false;}
   if(F.len&&!inR(p.w,F.len))return false;
-  if(F.q&&!hit([p.n,t.n,t.st,t.th,SC[p.sc].l,SC[p.sc].n,p.pt,p.cat,p.kt].join(" ").toLowerCase(),F.q))return false;
+  if(F.q&&!hit([p.n,...(p.aka||[]),t.n,t.st,t.th,SC[p.sc].l,SC[p.sc].n,p.pt,p.cat,p.kt].join(" ").toLowerCase(),F.q))return false;
   return true;};
 const sorter=(sort,q)=>{const ws=words(q), nameHits=p=>ws.filter(w=>has(p.n.toLowerCase(),w)).length;
   const k={best:p=>(p.sc==="isb"?0:1e6)-nameHits(p)*1e4+(p.launch?-100:0)+p.n.length,feeup:p=>feeOf(p)??1e15,feedown:p=>-(feeOf(p)??-1),
@@ -881,6 +905,9 @@ function school(slug,q={}){
   $("view").innerHTML=band(`<p class="crumb"><a href="${tab[0]}">${tab[1]}</a>${d?` · <a href="#/school/isb">All ISB programmes</a>`:""}</p>
     <h1>${esc(dName(s,d))}</h1>
     <p class="lead">${all.length?`<b>${plural(all.length,"programme")}</b> tracked: ${andList(kc.map(([k,n])=>`${n} ${k[3]}`))}.${gone?` ${gone} of them look discontinued and are marked in the list.`:""}`:"No programmes on record."}</p>
+    ${all.length?(()=>{const ak=all.filter(p=>p.aka).reduce((a,p)=>a+p.aka.length,0), rr=all.filter(p=>p.bt>=2).length, sp=all.filter(p=>p.role==="specialisation").length;
+      const bits=[ak?`${plural(ak,"duplicate listing")} folded in`:"",rr?`${rr} ${rr===1?"is a batch":"are batches"} of programmes run before`:"",sp?`${plural(sp,"is a specialisation","are specialisations")} of a parent programme`:""].filter(Boolean);
+      return bits.length?`<p class="meta" style="max-width:740px">Counted once each: ${andList(bits)}. <a href="#/quality?sc=${slug}">How duplicates are found</a></p>`:"";})():""}
     <div style="max-width:760px;margin-top:16px">${all.length?mixBar(all):""}</div>`)+
   `<section style="margin-top:0"><header><h2>Median fee by programme type</h2><span class="meta">median of the fees this ${d?"group":"school"} publishes, in rupees</span></header>
       <div style="max-width:560px">${medTable(all,1)}</div></section>
@@ -1465,7 +1492,7 @@ function find(qs){
   const box=$("hits"); if(!qs.trim()){box.hidden=true;return;}
   const tops=D.topics.filter(t=>hit([t.n,t.st,t.th].join(" ").toLowerCase(),qs)).slice(0,5).map(t=>({h:`#/topic/${t.id}`,n:t.n,s:`Topic · ${DEM(t)} demand · ${plural(t.peers,"other school")}`}));
   const sch=D.schools.filter(s=>hit((s.n+" "+s.l).toLowerCase(),qs)).slice(0,3).map(s=>({h:`#/school/${s.s}`,n:s.n,s:`Full portfolio · ${D.progs.filter(p=>p.sc===s.s).length} programmes`}));
-  const pr=D.progs.filter(p=>hit([p.n,T[p.t].n,SC[p.sc].l,SC[p.sc].n,p.pt].join(" ").toLowerCase(),qs))
+  const pr=D.progs.filter(p=>hit([p.n,...(p.aka||[]),T[p.t].n,SC[p.sc].l,SC[p.sc].n,p.pt].join(" ").toLowerCase(),qs))
     .sort((a,b)=>(a.sc==="isb"?0:1)-(b.sc==="isb"?0:1)).slice(0,7).map(p=>({h:`#/p/${p.i}`,n:p.n,s:`${SC[p.sc].l} · ${p.f} · ${feeOf(p)?lakh(feeOf(p)):"fee not published"}`}));
   const la=D.launches?D.launches.rows.filter(r=>hit([r.n,SC[r.sc].l].join(" ").toLowerCase(),qs)).slice(0,3).map(r=>({h:`#/launches?q=${encodeURIComponent(qs)}`,n:r.n,s:`New at ${SC[r.sc].l} · ${r.ld?fmtD(r.ld):"launch date not published"}`})):[];
   hitOn=0; let i=0;
@@ -1488,6 +1515,136 @@ fi.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{if(e.target.closest("#hits a")){$("hits").hidden=true;fi.value="";}else if(!e.target.closest(".find"))$("hits").hidden=true;});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();fi.focus();}});
 
+/* ---------- opportunities: domain x programme type, ISB against India and the world ---------- */
+// One cell per theme (domain) and programme type. Each counts programmes on sale (likely
+// discontinued ones left out) at ISB, at the Indian schools and at the global schools, and
+// names a call by fixed rules on those counts (OPR). A call is a pointer to look closer,
+// not a verdict: it says nothing about ISB's faculty, capacity or margins.
+const OPK=["cxo","tfp","blended","live","campus","self"];
+const OPR={gap:3,first:3,firstIn:1,defend:4,lead:1};
+const OPC={
+  gap:{l:"Gap",d:`ISB sells none; ${OPR.gap} or more Indian schools do`,o:0},
+  first:{l:"First mover",d:`ISB sells none; at most ${OPR.firstIn} Indian school does, but ${OPR.first} or more global schools do`,o:1},
+  defend:{l:"Defend",d:`ISB sells here and ${OPR.defend} or more Indian schools compete`,o:2},
+  lead:{l:"Lead",d:`ISB sells here and at most ${OPR.lead} other Indian school does`,o:3},
+  hold:{l:"Contested",d:"ISB sells here against 2 or 3 Indian schools",o:4}};
+let OP={c:""};
+const opSale=p=>!p.gone;
+function opCell(th,k){
+  const is=PTK[k].is, L=D.progs.filter(p=>opSale(p)&&is(p)&&T[p.t].th===th);
+  const isb=L.filter(p=>p.sc==="isb"), IN=L.filter(p=>SC[p.sc].g==="India"), GL=L.filter(p=>SC[p.sc].g==="Global");
+  const ins=new Set(IN.map(p=>p.sc)).size, gls=new Set(GL.map(p=>p.sc)).size;
+  const la=D.launches?D.launches.rows.filter(r=>r.th===th&&r.p&&is(r.p)):[];
+  const lIN=la.filter(r=>SC[r.sc].g==="India"), lGL=la.filter(r=>SC[r.sc].g==="Global");
+  const call=!isb.length?(ins>=OPR.gap?"gap":ins<=OPR.firstIn&&gls>=OPR.first?"first":"")
+    :ins>=OPR.defend?"defend":ins<=OPR.lead?"lead":"hold";
+  return {th,k,L,isb,IN,GL,ins,gls,la,lIN,lGL,call};
+}
+const opThemeDem=th=>D.topics.filter(t=>t.th===th&&t.dem>=8).sort((a,b)=>b.dem-a.dem);
+function opportunities(q={}){
+  OP.c=q.c||"";
+  const cells=D.themes.map(th=>OPK.map(k=>opCell(th,k)));
+  const flat=cells.flat(), by=c=>flat.filter(x=>x.call===c);
+  const nIN=D.schools.filter(s=>s.g==="India").length, nGL=D.schools.filter(s=>s.g==="Global").length;
+  $("view").innerHTML=band(`<h1>Where ISB should look</h1>
+    <p class="lead">${D.themes.length} domains by ${OPK.length} programme types: ${flat.length} combinations. In each, ISB's programmes on sale against the ${nIN} Indian and ${nGL} global schools we track. <b>${by("gap").length} gaps</b> where Indian rivals sell and ISB does not, <b>${by("first").length} first-mover openings</b> proven abroad and open in India, <b>${by("defend").length} to defend</b> and <b>${by("lead").length} where ISB leads</b>.</p>`)+
+    `<p class="explain"><b>How the calls are made.</b> ${Object.values(OPC).map(c=>`<b>${c.l}</b>: ${c.d}.`).join(" ")} Counts are schools, not programmes, so one school with a long catalogue does not make a market. Likely discontinued programmes are left out; platforms are left out. The arrow ▲ marks combinations where other schools launched two or more programmes in the last year. A call is a pointer to look closer, not a verdict: it cannot see ISB's faculty, capacity or margins, or demand for custom programmes.</p>
+    <div class="kp">${["gap","first","defend","lead"].map(c=>`<div class="${c==="lead"?"me":""}"><b>${by(c).length}</b><span><i class="opk ok-${c}"></i>${OPC[c].l}: ${OPC[c].d}</span></div>`).join("")}</div>
+    <section style="margin-top:30px"><header><h2>The matrix</h2><span class="meta">click a cell for the evidence behind it</span></header>
+      <div class="mxw"><table class="mx om"><tr><th class="l">Domain <span style="font-weight:400">(ISB's programmes on sale)</span></th>${OPK.map(k=>`<th>${PTK[k].tab}</th>`).join("")}<th>Evidenced<br>demand</th></tr>
+      ${cells.map((row,ri)=>{const th=D.themes[ri], dem=opThemeDem(th), isbN=D.progs.filter(p=>p.sc==="isb"&&opSale(p)&&T[p.t].th===th).length, open=row.find(c=>OP.c===c.th+"|"+c.k);
+        return `<tr class="${open?"open":""}"><td class="l"><a href="#/types?th=${encodeURIComponent(th)}" style="text-decoration:none">${esc(th)}</a> <span class="meta">${isbN}</span></td>
+          ${row.map(c=>`<td class="c oc ${c.call?"ok-"+c.call:""} ${OP.c===c.th+"|"+c.k?"sel":""}"><button type="button" data-oc="${esc(c.th+"|"+c.k)}" aria-label="${esc(`${th}, ${PTK[c.k].tab}: ${c.call?OPC[c.call].l:"no call"}. ISB ${c.isb.length}, Indian schools ${c.ins}, global schools ${c.gls}`)}" data-tip="${esc(`<b>${esc(th)} · ${PTK[c.k].tab}</b><br>${c.call?`<b>${OPC[c.call].l}</b>: ${OPC[c.call].d}<br>`:""}ISB ${c.isb.length} · Indian schools ${c.ins} of ${nIN} (${c.IN.length} programmes) · global ${c.gls} of ${nGL} (${c.GL.length})${c.la.length?`<br>${plural(c.la.length,"launch","launches")} by other schools in the last year`:""}`)}">
+            <span class="ocl">${c.call?OPC[c.call].l:"·"}${c.la.length>=2?" ▲":""}</span><small>ISB ${c.isb.length} · IN ${c.ins} · GL ${c.gls}</small></button></td>`).join("")}
+          <td class="oth">${dem.length?`${dem.length} topic${dem.length>1?"s":""}`:"—"}</td></tr>
+          ${open?`<tr><td class="dr" colspan="${OPK.length+2}">${opDrill(open)}</td></tr>`:""}`;}).join("")}
+      </table></div>
+      <div class="mxm">${flat.filter(c=>c.call).sort((a,b)=>OPC[a.call].o-OPC[b.call].o||b.ins-a.ins).map(c=>`<button type="button" data-oc="${esc(c.th+"|"+c.k)}"><span>${esc(c.th)} · ${PTK[c.k].tab}</span><b class="ocm ok-${c.call}">${OPC[c.call].l}</b><span class="meta">ISB ${c.isb.length} · Indian schools ${c.ins} · global ${c.gls}</span></button>${OP.c===c.th+"|"+c.k?opDrill(c):""}`).join("")}</div>
+      <div class="mkey">${Object.entries(OPC).map(([k,c])=>`<span><i class="ok-${k}"></i>${c.l}</span>`).join("")}<span>IN, GL: number of Indian and global schools selling</span><span>▲ two or more launches by other schools in the last year</span></div></section>
+    <section><header><h2>Every call, ranked</h2><span class="meta">gaps first, then by how many Indian schools sell</span></header>
+      <div class="rows"><div class="r hd" style="--cols:minmax(0,1.4fr) 110px 70px 90px 90px 90px 110px"><span>Domain and type</span><span>Call</span><span>ISB</span><span>Indian schools</span><span>Global schools</span><span>Launches, 12 months</span><span>Median fee, Indian</span></div>
+      ${flat.filter(c=>c.call).sort((a,b)=>OPC[a.call].o-OPC[b.call].o||b.ins-a.ins||b.gls-a.gls).map(c=>{const f=median(c.IN.map(p=>p.inr).filter(Boolean));
+        return `<div class="r" style="--cols:minmax(0,1.4fr) 110px 70px 90px 90px 90px 110px" data-oc="${esc(c.th+"|"+c.k)}" tabindex="0" role="button"><span><div class="n">${esc(c.th)}</div><div class="s">${PTK[c.k].tab}</div></span>
+          <span><span class="ocm ok-${c.call}">${OPC[c.call].l}</span></span><span class="c">${c.isb.length}</span><span class="c">${c.ins} <span class="meta">(${c.IN.length})</span></span><span class="c">${c.gls} <span class="meta">(${c.GL.length})</span></span>
+          <span class="c">${c.la.length||"—"}</span><span class="c">${f?lakh(f):"—"}</span></div>`;}).join("")}</div>
+      <p class="meta" style="margin-top:10px">Schools selling, with their programmes in brackets. Launches are those in the Product Team's register matched to a catalogue programme of this type.</p></section>`;
+  const open=c=>{OP.c=OP.c===c?"":c;history.replaceState(null,"","#/opportunities"+(OP.c?"?c="+encodeURIComponent(OP.c):""));opportunities({c:OP.c});
+    const el=document.querySelector(".drill");if(el)el.scrollIntoView({block:"nearest"});};
+  $("view").onclick=e=>{const b=e.target.closest("[data-oc]");if(b&&!e.target.closest("a"))open(b.dataset.oc);if(e.target.closest("[data-oclose]"))open(OP.c);};
+  $("view").onkeydown=e=>{const b=e.target.closest(".r[data-oc]");if(b&&e.key==="Enter")open(b.dataset.oc);};
+}
+function opDrill(c){
+  const K=PTK[c.k], nIN=D.schools.filter(s=>s.g==="India").length;
+  const fee=l=>{const f=l.map(p=>p.inr).filter(Boolean);return f.length?`${lakh(median(f))} <span class="meta">(${f.length} publish)</span>`:"—";};
+  const schoolsOf=l=>andList(count(l,p=>p.sc).map(([s,n])=>`<a href="#/school/${s}">${esc(SC[s].l)}</a> ${n}`));
+  const tops=count(c.L,p=>p.t).slice(0,6).map(([id,n])=>[T[id],n]);
+  const isbOther=D.progs.filter(p=>p.sc==="isb"&&opSale(p)&&T[p.t].th===c.th&&!K.is(p));
+  const why=c.call==="gap"?`${c.ins} of the ${nIN} Indian schools sell ${K.many} here (${c.IN.length} in all); ISB sells none${isbOther.length?`, though it sells ${plural(isbOther.length,"programme")} of other types in this domain`:""}.`
+    :c.call==="first"?`${c.gls} global schools sell ${K.many} here (${c.GL.length} in all) against ${c.ins===0?"no Indian school":"one Indian school"}: proven abroad, open in India.`
+    :c.call==="defend"?`ISB sells ${c.isb.length} here and ${c.ins} Indian schools compete with ${c.IN.length} between them.`
+    :c.call==="lead"?`ISB sells ${c.isb.length} here; ${c.ins===0?"no other Indian school sells one":"only one other Indian school does"}.`
+    :c.call==="hold"?`ISB sells ${c.isb.length} here against ${c.ins} Indian schools.`:`No call: ${c.isb.length?`ISB sells ${c.isb.length}`:"ISB sells none"}, ${c.ins} Indian and ${c.gls} global schools sell.`;
+  const testU=`#/test?t=${encodeURIComponent(c.th)}&f=${encodeURIComponent({cxo:"Blended",tfp:"Campus",blended:"Blended",live:"Live Online",campus:"Campus",self:"Self-paced Online"}[c.k])}${tops.length?`&topic=${tops[0][0].id}`:""}`;
+  const lst=(l,n)=>l.length?`<div class="rows">${progHead(true)}${l.slice().sort((a,b)=>(a.ns||"9")<(b.ns||"9")?-1:1).slice(0,n).map(p=>progRow(p,{compact:true})).join("")}</div>${l.length>n?`<p class="meta">and ${l.length-n} more: <a href="#/types?k=${c.k}&th=${encodeURIComponent(c.th)}">open in Programme types</a></p>`:""}`:`<p class="meta">None on sale.</p>`;
+  return `<div class="drill"><div style="display:flex;gap:16px;align-items:baseline;justify-content:space-between"><h3>${esc(c.th)} · ${K.tab}${c.call?` <span class="ocm ok-${c.call}">${OPC[c.call].l}</span>`:""}</h3><button type="button" class="lnk" data-oclose="1">Close</button></div>
+    <p style="margin:10px 0 0;max-width:780px">${why}</p>
+    <dl class="facts"><div><dt>ISB</dt><dd>${c.isb.length?andList(c.isb.map(p=>`<a href="#/p/${p.i}">${esc(p.n)}</a>`)):"none"}</dd></div>
+      <div><dt>Indian schools selling</dt><dd>${c.IN.length?schoolsOf(c.IN):"none"}</dd></div>
+      <div><dt>Global schools selling</dt><dd>${c.GL.length?schoolsOf(c.GL):"none"}</dd></div>
+      <div><dt>Median fee</dt><dd>Indian ${fee(c.IN)}<br>Global ${fee(c.GL)}${c.isb.length?`<br>ISB ${fee(c.isb)}`:""}</dd></div>
+      <div><dt>Launched by other schools, last 12 months</dt><dd>${c.la.length?andList(c.la.slice(0,4).map(r=>`${esc(r.n)} <span class="meta">(${esc(SC[r.sc].l)})</span>`))+(c.la.length>4?` and ${c.la.length-4} more`:""):"none on record"}</dd></div></dl>
+    <div class="dg"><div><h3 style="font-size:17px;margin:4px 0 8px">Topics sold here, and what research says</h3>
+      ${tops.length?`<div class="rows">${tops.map(([t,n])=>`<a class="r" href="#/topic/${t.id}" style="--cols:minmax(0,1fr) 40px 150px"><span><div class="n">${esc(t.n)}</div><div class="s">${esc(t.st)}${t.call?` · topic call: ${esc(t.call.toLowerCase())}, ${esc(t.callw)}`:""}</div></span><span class="c">${n}</span><span class="c">${t.dem?`${DEM(t)} demand (${plural(t.srcs,"report")})`:`<span class="meta">no published research</span>`}${t.con?' <span class="mark gone" title="At least one source says demand is falling">contested</span>':""}</span></a>`).join("")}</div>`:`<p class="meta">Nothing on sale.</p>`}
+      <p style="margin-top:14px"><a class="go" href="${testU}">Test a programme idea here →</a></p></div>
+      <div><h3 style="font-size:17px;margin:4px 0 8px">Indian schools' ${K.many}, soonest run first</h3>${lst(c.IN,6)}
+      <h3 style="font-size:17px;margin:18px 0 8px">Global schools' ${K.many}</h3>${lst(c.GL,4)}</div></div></div>`;
+}
+
+/* ---------- data quality: duplicates, batches and the gaps in the record ---------- */
+// scripts/dedupe.py decides which rows are one programme; data/duplicates.csv holds the team's
+// decisions on the pairs it cannot settle. This page shows both, and what is missing school by school.
+function quality(q={}){
+  const sc=q.sc&&SC[q.sc]?q.sc:"", inSc=x=>!sc||x===sc, Q=D.quality;
+  const same=(D.dups||[]).filter(d=>d[3]==="SAME"&&inSc(d[0])), poss=(D.dups||[]).filter(d=>d[3]==="POSSIBLE"&&inSc(d[0])), diff=(D.dups||[]).filter(d=>d[3]==="DIFFERENT"&&inSc(d[0]));
+  const L=D.progs.filter(p=>inSc(p.sc)), rr=L.filter(p=>p.bt>=2), sp=L.filter(p=>p.role==="specialisation"), fl=L.filter(p=>p.role==="flagship");
+  const pair=d=>`<div class="r" style="--cols:90px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr)"><span class="c">${esc(SC[d[0]]?SC[d[0]].l:d[0])}</span>
+    <span><div class="n">${esc(d[1])}</div><div class="s">${esc(d[6]||"no fee on record")}</div></span>
+    <span><div class="n">${esc(d[2])}</div><div class="s">${esc(d[7]||"no fee on record")}</div></span>
+    <span class="s">${esc(d[5])}${d[4]==="team"?' <span class="ours">team decision</span>':""}</span></div>`;
+  const pairHead=`<div class="r hd" style="--cols:90px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr)"><span>School</span><span>Listed as</span><span>And as</span><span>Evidence</span></div>`;
+  const schoolsShown=D.schools.filter(s=>inSc(s.s));
+  const gapRow=s=>{const l=D.progs.filter(p=>p.sc===s.s), n=l.length; if(!n) return "";
+    const c=f=>l.filter(f).length, cell=(k,f)=>{const v=c(f);return `<td class="n">${v}${v&&n>=10?` <span class="meta">(${Math.round(100*v/n)}%)</span>`:""}</td>`;};
+    return `<tr${s.s==="isb"?' class="me"':""}><td><a href="#/school/${s.s}">${esc(s.l)}</a></td><td class="n">${n}</td>
+      ${cell("fee",p=>feeOf(p)==null)}${cell("start",p=>!p.ns&&!p.cur&&!/any time|on demand/i.test(p.nd||""))}${cell("page",p=>!links(p).length)}
+      ${cell("sheet",p=>p.prov==="team-sheet"&&!p.lvf)}${cell("gone",p=>p.gone)}${cell("rerun",p=>p.bt>=2)}</tr>`;};
+  $("view").innerHTML=band(`${sc?`<p class="crumb"><a href="#/quality">Data quality, all schools</a> · <a href="#/school/${sc}">${esc(SC[sc].n)}</a></p>`:""}
+    <h1>Data quality${sc?`: ${esc(SC[sc].l)}`:""}</h1>
+    <p class="lead">${sc?`<b>${plural(L.length,"programme")}</b> at ${esc(SC[sc].n)}`:`<b>${D.progs.length.toLocaleString("en-IN")} unique programmes</b>`}, after folding ${plural(same.length,"duplicate listing")} into the programme each repeats. ${poss.length?`${plural(poss.length,"more pair")} look${poss.length===1?"s":""} alike but the evidence is not enough to fold ${poss.length===1?"it":"them"}; they wait for the team's call.`:"No pair is waiting for a decision."}</p>`)+
+    `<p class="explain">A catalogue row is not always a distinct programme. The same programme turns up twice when the team's sheet and the school's page name it differently, when it is sold on the school's site and a partner's, or when an old name lingers after a rename. Two rows are folded into one only on evidence: they open the same programme page and their names agree; or they share an acronym in brackets; or their names are near-identical and they publish the same fee or start date; or their names match word for word in the same format. A name that alone carries "Advanced", "Senior" or "Foundations" is never folded. Everything weaker is listed below for a person to decide, in <code>data/duplicates.csv</code> (<code>same</code> or <code>different</code>), and the next build follows that decision.</p>
+    <section><header><h2>Possible duplicates: needs a decision</h2><span class="meta">${poss.length}</span></header>
+      ${poss.length?`<div class="rows">${pairHead}${poss.map(pair).join("")}</div>`:`<p class="meta">None.</p>`}</section>
+    <section><header><h2>Folded as one programme</h2><span class="meta">${same.length}</span></header>
+      ${same.length?`<div class="rows">${pairHead}${same.map(pair).join("")}</div>`:`<p class="meta">None.</p>`}</section>
+    ${diff.length?`<section><header><h2>Ruled different by the team</h2><span class="meta">${diff.length}</span></header><div class="rows">${pairHead}${diff.map(pair).join("")}</div></section>`:""}
+    <section><header><h2>Batches, specialisations and flagships</h2></header>
+      <p class="read">${plural(rr.length,"programme")} carry a batch number of 2 or more: the school is running them again, so they count as one programme each and are never read as new launches. ${sp.length?`${plural(sp.length,"row is a specialisation","rows are specialisations")} of a parent programme${(()=>{const pa=count(sp,p=>p.par);return pa.length?` (${andList(pa.map(([x,n])=>`${esc(x)}: ${n}`))})`:"";})()}.`:""} ${fl.length?`${plural(fl.length,"programme is","programmes are")} filed by the school as flagship.`:""}</p>
+      ${rr.length?`<details class="fold"><summary>Show the ${rr.length} batch-numbered programmes</summary><div class="rows" style="margin-top:10px">${progHead()}${rr.sort((a,b)=>b.bt-a.bt).map(p=>progRow(p)).join("")}</div></details>`:""}
+      ${sp.length||fl.length?`<div class="rows" style="margin-top:14px">${progHead()}${[...sp,...fl].map(p=>progRow(p)).join("")}</div>`:""}</section>
+    <section><header><h2>What is missing, school by school</h2><span class="meta">a programme counts once; shares shown for schools with 10 or more</span></header>
+      <div class="stw"><table class="st"><thead><tr><th>School</th><th class="n">Programmes</th><th class="n">No fee published</th><th class="n">No future run published</th><th class="n">No programme page on record</th><th class="n">From the team sheet, not yet confirmed on a live page</th><th class="n">Likely discontinued</th><th class="n">Re-run (batch 2+)</th></tr></thead>
+      <tbody>${schoolsShown.map(gapRow).join("")}</tbody></table></div>
+      <p class="meta" style="margin-top:10px">"No future run" leaves out self-paced programmes that enrol any time. The weekly refresh works these gaps down; see <a href="#/changes">What changed</a> for its log.</p></section>`;
+}
+
+
+/* ---------- tooltip for [data-tip] ---------- */
+const TIP=document.createElement("div");TIP.className="tip";TIP.hidden=true;TIP.setAttribute("role","tooltip");document.body.appendChild(TIP);
+const tipAt=(x,y)=>{const w=TIP.offsetWidth,h=TIP.offsetHeight;TIP.style.left=Math.max(8,Math.min(x+14,innerWidth-w-8))+"px";TIP.style.top=(y+18+h>innerHeight?y-h-12:y+18)+"px";};
+document.addEventListener("pointerover",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){TIP.hidden=true;return;}TIP.innerHTML=t.dataset.tip;TIP.hidden=false;tipAt(e.clientX,e.clientY);});
+document.addEventListener("pointermove",e=>{if(!TIP.hidden)tipAt(e.clientX,e.clientY);});
+document.addEventListener("focusin",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){TIP.hidden=true;return;}const r=t.getBoundingClientRect();TIP.innerHTML=t.dataset.tip;TIP.hidden=false;tipAt(r.left,r.bottom);});
+window.addEventListener("hashchange",()=>{TIP.hidden=true;});
 /* ---------- routing ---------- */
 function route(){
   const h=location.hash.replace(/^#/,"")||"/";
@@ -1501,7 +1658,7 @@ function route(){
   ({"":()=>search(q),programmes:()=>search(q),brief:()=>location.replace("#/launches"),launches:()=>launches(q),test:()=>test(q),updates:()=>location.replace("#/changes"),
     changes:()=>!parts[1]||parts[1]==="india"||parts[1]==="global"?changesView(parts[1],q):changesSchool(parts[1],q),
     schools:()=>schools(parts[1]),types:()=>ptypes(q),school:()=>school(parts[1],q),portfolio:()=>location.replace("#/"),
-    topic:()=>topic(parts[1]),p:()=>programme(parts[1])}[at]||notFound)();
+    topic:()=>topic(parts[1]),p:()=>programme(parts[1]),quality:()=>quality(q),opportunities:()=>opportunities(q)}[at]||notFound)();
   if(q.at&&$(q.at)) $(q.at).scrollIntoView(); else window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
@@ -1509,7 +1666,7 @@ window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const r=e.target.closest("[data-go]");if(r&&!e.target.closest("a,button,input,select,summary"))location.hash=r.dataset.go;});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.go)location.hash=e.target.dataset.go;});
 $("foot").innerHTML=`<p>Built from ${D.schools.length} schools' and platforms' own catalogues, ${D.quality.signals} published demand signals and the Product Team's register of new launches. ISB's programmes are checked against live pages; other schools' catalogues are captured in bulk and tagged by keyword, so their counts are indicative. There is no ISB enrolment, revenue or feedback data here. Fees in other currencies use fixed planning rates set on ${esc(D.fxDate)}. Out of scope: degree programmes, custom programmes, Coursera and edX.</p>
-  <p><a href="#/changes">What changed</a> · refreshed ${esc(D.whatsnew.ran)} · next refresh ${esc(D.whatsnew.next)}</p>`;
+  <p><a href="#/changes">What changed</a> · <a href="#/quality">Data quality</a> · refreshed ${esc(D.whatsnew.ran)} · next refresh ${esc(D.whatsnew.next)}</p>`;
 /* ---------- report a data-quality issue ----------
    Every programme row, programme page and section header gets a "Report issue" link. It opens
    one form: pick what looks wrong, describe it, and the reader's mail app opens a pre-filled

@@ -286,6 +286,43 @@ for p in prog:
         'gone': g(p, 'status_note') if g(p, 'status') else '',
         'prov': g(p, 'provenance'), 'lvf': g(p, 'last_verified')[:10], 'runs': int(p['scheduled_runs'] or 1)})
 
+# duplicates (scripts/dedupe.py, outputs/programme_families.csv): a programme listed
+# twice by one school, under two names or on two sites, is shown once. The row kept
+# takes the other names as 'aka' and, where its own are blank, the other row's fee and
+# links. Each row also carries its batch number ('bt': a batch of 2 or more is a
+# programme being run again, not a launch) and its role: 'specialisation' (one track of
+# a parent programme, 'par') or 'flagship' (the school's own label).
+_fam = {(r['school_slug'], r['programme_name']): r for r in L('outputs/programme_families.csv')} \
+    if (R / 'outputs/programme_families.csv').exists() else {}
+_byname = {(p['sc'], p['n']): p for p in progs}
+alias = {}
+_kept = []
+for p in progs:
+    f = _fam.get((p['sc'], p['n']))
+    if f and f['batch']:
+        p['bt'] = int(f['batch'])
+    if f and f['role'] != 'programme':
+        p['role'] = f['role']
+        if f['parent']:
+            p['par'] = f['parent']
+    k = _byname.get((p['sc'], f['family'])) if f and not f['kept'] else None
+    if k is not None and k is not p:
+        k.setdefault('aka', []).append(p['n'])
+        k['dup'] = clip(f['why'], 300) if f['why'] else k.get('dup', '')
+        if not k['inr'] and not k.get('inrx') and p['inr']:
+            k['inr'], k['fr'] = p['inr'], p['fr']
+        for fld in ('u', 'lu', 'bu'):
+            if not k[fld] and p[fld]:
+                k[fld] = p[fld]
+        alias[(p['sc'], p['n'])] = (k['sc'], k['n'])
+        continue
+    _kept.append(p)
+folded = len(progs) - len(_kept)
+progs = _kept
+
+# the call scripts/analyse.py makes on a topic (outputs/gap_register.csv): LEAD, DIVERSIFY,
+# FOLLOW, DEFEND, DEEPEN, WATCH or REVIEW, with its one-line reason; blank where it makes none
+gap = {r['topic_id']: r for r in L('outputs/gap_register.csv')} if (R / 'outputs/gap_register.csv').exists() else {}
 topics = []
 for t in tax:
     m, d = tp.get(t['topic_id'], {}), di.get(t['topic_id'], {})
@@ -297,6 +334,9 @@ for t in tax:
         'why2': d.get('outlook_rationale', ''), 'sig': d.get('best_signal', ''),
         'isb': int(m.get('isb') or 0), 'peers': int(m.get('peers_present') or 0),
         'resid': m.get('supply_is_residual_bucket') == 'Y',
+        'call': gap.get(t['topic_id'], {}).get('call', ''), 'callw': gap.get(t['topic_id'], {}).get('why', ''),
+        'pnew': int(m.get('peers_new') or 0), 'sup': int(m.get('total_supply') or 0),
+        'con': d.get('contested', '') == 'Y',
         # keyword phrases, so the page can match a typed programme idea to topics
         'kw': [k.strip().lower() for k in t['keywords'].split(';') if k.strip()]})
 
@@ -405,7 +445,8 @@ if (R / 'outputs/what_changed.csv').exists():
     for c in L('outputs/what_changed.csv'):
         if c['field'] == 'link':
             continue
-        i = _at.get((c['school_slug'], c['programme']), -1)
+        _k = (c['school_slug'], c['programme'])
+        i = _at.get(alias.get(_k, _k), -1)
         note = re.sub(r'(; )?commit [0-9a-f]+$', '', c['note'])
         # 12, 13: the window in which the school made the change (scripts/what_changed.py)
         wc['rows'].append([c['date'], c['school_slug'], c['tile'], i, c['name'] if i < 0 else '', c['key'],
@@ -415,9 +456,12 @@ d = {'asof': datetime.date.today().strftime('%d %b %Y'),
      'schools': [{'s': s['slug'], 'l': s['label'], 'g': s['group'], 'n': s['school'], 'r': s['region']} for s in schools],
      'types': TYPES,
      'themes': list(dict.fromkeys(t['theme'] for t in tax)),
+     'dups': [[r['school_slug'], r['name_a'], r['name_b'], r['verdict'], r['decided'], r['evidence'], r['fee_a'], r['fee_b']]
+              for r in L('outputs/duplicate_candidates.csv')] if (R / 'outputs/duplicate_candidates.csv').exists() else [],
      'topics': topics, 'progs': progs, 'changes': changes, 'whatsnew': whatsnew, 'launches': launches, 'wc': wc,
      'fx': {k: v for k, v in fx.items() if k != 'INR'}, 'fxDate': L('data/fx.csv')[0]['set_on'],
-     'quality': {'queue': len(q), 'links': len(lq), 'noPage': nopage, 'noFee': sum(1 for p in progs if p['inr'] is None and p.get('inrx') is None),
+     'quality': {'folded': folded, 'possible': sum(1 for r in L('outputs/duplicate_candidates.csv') if r['verdict'] == 'POSSIBLE') if (R / 'outputs/duplicate_candidates.csv').exists() else 0,
+                 'queue': len(q), 'links': len(lq), 'noPage': nopage, 'noFee': sum(1 for p in progs if p['inr'] is None and p.get('inrx') is None),
                  'noStart': sum(1 for p in progs if not p['ns']),
                  'fromSheet': sum(1 for p in progs if p['prov'] == 'team-sheet'),
                  'gone': sum(1 for p in progs if p['gone']),
