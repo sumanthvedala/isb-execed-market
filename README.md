@@ -228,3 +228,13 @@ school's own flagship label. Catalogues are never edited.
   school) on every build.
 - **Test an idea** now carries a back-test: every programme Indian schools sell is put through the tool as an
   idea, and its suggested fee and length are set against the real ones.
+
+## Market sizing on Test an idea
+
+Test an idea sizes the market for a proposed programme, a year from today, at the Indian schools and
+platforms (ISB included). TAM is every programme on sale in the idea's topic (its sub-theme when fewer than
+five sit there): runs a year x participants per run x published fee. SAM is the part of TAM of the same
+programme type, priced between half and twice the idea's fee. SOM is ISB's capacity: runs a year x seats x
+expected fill x the idea's fee, entered on the page. Runs a year come from published dates (low: published
+runs only; base: one run for every programme with no date). Participants per run are ISB's average cohort
+by programme type, set by the team in `COHORT` in `site/dashboard.tpl.html`; until set, the page asks for them.

@@ -1194,6 +1194,95 @@ function test(q){
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{e.target.textContent="Link copied";}).catch(()=>{history.replaceState(null,"",u);e.target.textContent="The link is in the address bar";});};
   testResult(read());
 }
+/* ---------- market sizing for a programme idea: TAM, SAM, SOM ----------
+   TAM: what the Indian open-enrolment market spends a year on the idea's topic. Every programme on
+        sale at the Indian schools and platforms (ISB included) whose main topic is the idea's topic;
+        when fewer than MSZ_MIN programmes sit there, the whole sub-theme. Per programme:
+        runs a year x participants per run x published fee.
+   SAM: the part of TAM the idea competes for: the same programme type, at a fee between half and twice
+        the idea's fee (all fees when the idea has none).
+   SOM: what ISB could take: the runs a year it plans x seats x expected fill x the idea's fee. It is
+        capacity only, by decision of the Product & Content Strategy team (8 Dec 2026), and it is
+        compared with SAM, not derived from it.
+   Runs a year come from the dates schools publish: the runs starting in the next 12 months. A
+   programme with no published date counts as one run in the base case and none in the low case.
+   Participants per run are not published by any school. They are ISB's average cohort sizes by
+   programme type, supplied by the team in COHORT below; until then the page asks for them, and a
+   figure typed there is kept in this browser only. Self-paced courses have no cohort, so they are
+   counted but not sized. Fees are as published; programmes with no fee are counted and left out of
+   the rupee figures. Likely discontinued programmes are left out. */
+const COHORT={};   // ISB average participants per run, by programme type, e.g. {"TFP campus":35}; set by the team
+const MSZ_MIN=5;
+const MSZ_KEY="isbmi.cohort";
+const mszLoad=()=>{try{return JSON.parse(localStorage.getItem(MSZ_KEY)||"{}");}catch(e){return {};}};
+const mszSave=o=>{try{localStorage.setItem(MSZ_KEY,JSON.stringify(o));}catch(e){}};
+let MSZ={cohort:null,runs:"1",seats:"",fill:""};
+function mszRuns(p){
+  const to=addM(W?W.today:new Date().toISOString().slice(0,10),12), from=W?W.today:new Date().toISOString().slice(0,10);
+  return runsOf(p).filter(r=>r[0]&&(r[0].length===7?r[0]+"-01":r[0])>=from&&(r[0].length===7?r[0]+"-01":r[0])<=to).length;
+}
+function mszScope(t){
+  const ok=p=>!p.gone&&(SC[p.sc].g==="India"||SC[p.sc].g==="ISB"||SC[p.sc].g==="Platform");
+  let L=D.progs.filter(p=>ok(p)&&p.t===t.id), wide=false;
+  if(L.length<MSZ_MIN){L=D.progs.filter(p=>ok(p)&&T[p.t].st===t.st);wide=true;}
+  return {L,wide};
+}
+const crore=v=>v==null?"—":v===0?"₹0":v>=1e7?"₹"+(v/1e7).toFixed(v>=1e8?0:1)+" Cr":lakh(v);
+function mszSum(L,cohort){
+  const out={n:L.length,sp:0,nofee:0,noco:new Set(),runsLo:0,runsBase:0,parLo:0,parBase:0,inrLo:0,inrBase:0,dated:0};
+  for(const p of L){
+    if(p.ty==="Self-paced"){out.sp++;continue;}
+    const r=mszRuns(p), lo=r, base=Math.max(r,1); if(r) out.dated++;
+    out.runsLo+=lo; out.runsBase+=base;
+    const c=cohort[p.ty]; if(!c){out.noco.add(p.ty);continue;}
+    out.parLo+=lo*c; out.parBase+=base*c;
+    if(!p.inr){out.nofee++;continue;}
+    out.inrLo+=lo*c*p.inr; out.inrBase+=base*c*p.inr;
+  }
+  return out;
+}
+function mszHTML(v,t,me){
+  const saved=mszLoad(); if(!MSZ.cohort) MSZ.cohort={...saved,...COHORT};
+  const cohort=MSZ.cohort, fee=parseFloat(v.fee)>0?parseFloat(v.fee)*1e5:null, ty=me.ty;
+  const {L,wide}=mszScope(t);
+  const S=L.filter(p=>p.ty===ty&&(!fee||(p.inr&&p.inr>=fee/2&&p.inr<=fee*2)));
+  const a=mszSum(L,cohort), s=mszSum(S,cohort);
+  const types=[...new Set([...L.map(p=>p.ty),ty])].filter(k=>k!=="Self-paced"&&k!=="Not published");
+  const need=types.filter(k=>!cohort[k]);
+  const seats=MSZ.seats||cohort[ty]||"", runs=+MSZ.runs||0, fill=(+MSZ.fill||0)/100;
+  const som=fee&&seats&&runs?runs*(+seats)*fill*fee:null, somP=seats&&runs?Math.round(runs*(+seats)*fill):null;
+  const where=wide?`the ${esc(t.st)} sub-theme (fewer than ${MSZ_MIN} programmes on the topic itself)`:`the topic ${esc(t.n)}`;
+  const rng=(lo,base,f)=>lo===base?f(base):`${f(lo)} to ${f(base)}`;
+  const sized=x=>x.inrBase>0;
+  const row=(lab,x,def)=>`<tr><td><b>${lab}</b><div class="meta">${def}</div></td><td class="n">${x.n}</td>
+    <td class="n">${rng(x.runsLo,x.runsBase,n=>n)}</td><td class="n">${x.parBase?rng(x.parLo,x.parBase,n=>Math.round(n).toLocaleString("en-IN")):"—"}</td>
+    <td class="n"><b>${sized(x)?rng(x.inrLo,x.inrBase,crore):"—"}</b></td></tr>`;
+  return `<header><h2>Market size</h2><span class="meta">Indian schools and platforms, ISB included · a year from today</span></header>
+    ${need.length?`<p class="explain"><b>Participants per run are needed.</b> No school publishes cohort sizes, so the sizing uses ISB's own average cohort for each programme type. The team has not supplied ${need.length===types.length?"them":"all of them"} yet; enter them below to see the market in rupees. What you type is kept in this browser only.</p>`:""}
+    <div class="tools" style="gap:8px 16px;margin:10px 0 4px">${types.map(k=>`<label class="meta">${esc(TYL[k][1])}, participants per run <input type="number" min="1" step="1" data-co="${esc(k)}" value="${esc(cohort[k]||"")}" style="width:80px"${COHORT[k]?` title="ISB average supplied by the team"`:""}></label>`).join("")}</div>
+    <div class="stw"><table class="st"><thead><tr><th>Measure</th><th class="n">Programmes</th><th class="n">Runs a year</th><th class="n">Participants a year</th><th class="n">₹ a year</th></tr></thead><tbody>
+      ${row("TAM",a,`every programme on sale in ${where}`)}
+      ${row("SAM",s,`the ${esc(TYL[ty][2])} programmes among them${fee?`, priced ${lakh(fee/2)} to ${lakh(fee*2)}`:" (set a fee to narrow by price)"}`)}
+      <tr><td><b>SOM</b><div class="meta">ISB's capacity: runs a year × seats × expected fill × your fee</div></td><td class="n">—</td><td class="n">${runs||"—"}</td><td class="n">${somP??"—"}</td><td class="n"><b>${som?crore(som):"—"}</b></td></tr>
+    </tbody></table></div>
+    <div class="tools" style="gap:8px 16px;margin-top:10px">
+      <label class="meta">ISB runs a year <input type="number" min="0" step="1" id="mzr" value="${esc(MSZ.runs)}" style="width:70px"></label>
+      <label class="meta">Seats per run <input type="number" min="1" step="1" id="mzs" value="${esc(seats)}" placeholder="cohort" style="width:80px"></label>
+      <label class="meta">Expected fill, % <input type="number" min="1" max="100" step="5" id="mzf" value="${esc(MSZ.fill)}" placeholder="enter" style="width:70px"></label></div>
+    <p class="read" style="margin-top:12px">${sized(s)&&som?`At these inputs ISB would take <b>${Math.round(100*som/s.inrBase)}%</b> of the SAM in the base case${som>s.inrBase?". That is more than the whole SAM, so the plan outruns what this segment spends today":""}.`:""}
+      ${a.n?`${plural(a.n,"programme")} on sale in ${where}; ${a.dated} publish a run in the next 12 months. The range runs from published runs only (low) to one run for every programme that publishes no date (base).`:"No programme is on sale here at the Indian schools."}
+      ${a.sp?` ${plural(a.sp,"self-paced course")} ${a.sp===1?"is":"are"} counted but not sized: they have no cohort.`:""}
+      ${a.nofee?` ${plural(a.nofee,"programme")} publish${a.nofee===1?"es":""} no fee and ${a.nofee===1?"is":"are"} left out of the rupee figures.`:""}</p>
+    <p class="meta">Fees are list prices before tax and discounts, so rupee figures are an upper bound on spend. Cohort sizes are ISB's averages, applied to every school; other schools' cohorts may differ. SOM is ISB's planned capacity, not a forecast of demand.</p>`;
+}
+function drawSizing(v,t,me){
+  const box=$("msz"); if(!box) return; box.innerHTML=mszHTML(v,t,me);
+  box.querySelectorAll("[data-co]").forEach(i=>i.onchange=()=>{const k=i.dataset.co,val=parseInt(i.value,10);
+    if(val>0) MSZ.cohort[k]=val; else delete MSZ.cohort[k];
+    const s=mszLoad(); if(val>0&&!COHORT[k]) s[k]=val; else delete s[k]; mszSave(s); drawSizing(v,t,me);});
+  [["mzr","runs"],["mzs","seats"],["mzf","fill"]].forEach(([id,k])=>{$(id).onchange=()=>{MSZ[k]=$(id).value;drawSizing(v,t,me);};});
+}
+
 function testResult(v){
   const t=T[v.topic], out=$("tout");
   if(!t){out.innerHTML=`<p class="lead">Name the idea, or choose a topic, to see the market for it.</p>`;return;}
@@ -1220,6 +1309,7 @@ function testResult(v){
     </dl>
     ${strip(compsIN,fee)}
     ${fee&&fees.length?`<p class="meta">Your idea is the teal circle; grey dots are the closest programmes at Indian schools, by fee.</p>`:""}
+    <section id="msz" style="margin-top:36px"></section>
     <section style="margin-top:36px"><header><h2>Programmes you would compete with</h2><span class="meta">the closest ones already on sale at other schools</span></header>
       ${comps.length?`<div class="rows">${progHead(1)}${comps.map(p=>progRow(p,{compact:1})).join("")}</div>`:`<p class="meta">Nothing comparable on sale in this topic or its sub-theme.</p>`}</section>
     <section><header><h2>ISB's own programmes nearby</h2></header>
@@ -1229,6 +1319,7 @@ function testResult(v){
       ${recent.length?`<div class="rows">${recent.map(r=>`<div class="r ${r.prob?"prob":""}" data-go="#/launches?q=${encodeURIComponent(r.n.split(/[(:]/)[0].trim())}" tabindex="0" style="--cols:minmax(0,1fr) 80px 120px">
         <span><div class="n">${launchName(r)}</div><div class="s">${[r.th,r.lv!=="Unknown"?r.lv:""].filter(Boolean).map(esc).join(" · ")}</div></span><span class="c">${esc(SC[r.sc].l)}</span><span class="c">${r.ld?fmtD(r.ld):r.prob?"probable":fmtD(r.eff)}</span></div>`).join("")}</div>
         <p class="meta" style="margin-top:6px">Matched on shared words in the title and description, so check each one.</p>`:`<p class="meta">None of the ${L?L.rows.length:0} launches by other schools in the last year shares two or more key words with this idea.</p>`}</section>`;
+  drawSizing(v,t,me);
 }
 
 /* ---------- how reliable is "Test an idea"? a back-test on programmes already on sale ---------- */
