@@ -1175,7 +1175,11 @@ function test(q){
         <p class="meta"><a href="#" id="tlink">Copy a link to this test</a></p>
       </form>
       <div id="tout" aria-live="polite"></div>
-    </div>`;
+    </div>
+    <section id="tchk"><header><h2>How reliable are these answers?</h2><span class="meta">a back-test on programmes already on sale</span></header>
+      <div id="tchkb"><button type="button" class="btn" id="tchkgo" style="padding:10px 18px;font-size:15px">Run the check</button>
+      <span class="meta" style="margin-left:12px">Puts every programme Indian schools sell through the tool as if it were a new idea, and compares the answer with the real fee and length. Takes a few seconds.</span></div></section>`;
+  $("tchkgo").onclick=()=>{$("tchkb").innerHTML=`<p class="meta">Running…</p>`;setTimeout(()=>{$("tchkb").innerHTML=ideaCheckHTML();},30);};
   const read=()=>({t:$("tt").value,d:$("td").value,f:$("tfm").value,lv:$("tlv").value,w:$("tw").value,fee:$("tfee").value,topic:$("ttop").value});
   const fillTopics=keep=>{const m=matchTopics($("tt").value+" "+$("td").value), cur=keep||$("ttop").value;
     const ids=new Set(m.map(t=>t.id));
@@ -1225,6 +1229,51 @@ function testResult(v){
       ${recent.length?`<div class="rows">${recent.map(r=>`<div class="r ${r.prob?"prob":""}" data-go="#/launches?q=${encodeURIComponent(r.n.split(/[(:]/)[0].trim())}" tabindex="0" style="--cols:minmax(0,1fr) 80px 120px">
         <span><div class="n">${launchName(r)}</div><div class="s">${[r.th,r.lv!=="Unknown"?r.lv:""].filter(Boolean).map(esc).join(" · ")}</div></span><span class="c">${esc(SC[r.sc].l)}</span><span class="c">${r.ld?fmtD(r.ld):r.prob?"probable":fmtD(r.eff)}</span></div>`).join("")}</div>
         <p class="meta" style="margin-top:6px">Matched on shared words in the title and description, so check each one.</p>`:`<p class="meta">None of the ${L?L.rows.length:0} launches by other schools in the last year shares two or more key words with this idea.</p>`}</section>`;
+}
+
+/* ---------- how reliable is "Test an idea"? a back-test on programmes already on sale ---------- */
+// Each programme an Indian school sells, with a fee and a length, is put through the tool as if it
+// were a new idea: its title (and topics, where we hold them) picks the topic, its format and length
+// set the type, and the programme itself is taken out of the market first. The typical fee and length
+// the tool would have shown are set against what the school actually charges and runs. Run three ways:
+// every programme, the last year's launches only, and ISB's own programmes.
+function ideaCheck(){
+  const one=(h,useTrue)=>{
+    const idx=D.progs.indexOf(h); D.progs.splice(idx,1);
+    try{
+      const top=matchTopics(h.n+" "+(h.kt||""))[0];
+      const tid=useTrue?h.t:top?top.id:null;
+      const tm=!top?"none":top.id===h.t?"same":T[top.id].st===T[h.t].st?"sub":"other";
+      if(!tid) return {tm,fe:null,le:null};
+      const me={sc:"_me",t:tid,sec:"",f:h.f,lv:h.lv,w:h.w,n:h.n}; me.ty=typeOf(h.f,h.w);
+      const c=feePeers(me,"India",12), pf=median(c.map(p=>p.inr).filter(Boolean)), pl=median(c.map(p=>p.w).filter(Boolean));
+      return {tm,fe:pf?pf/h.inr-1:null,le:pl?pl/h.w-1:null};
+    } finally {D.progs.splice(idx,0,h);}
+  };
+  const sum=o=>{const fe=o.map(x=>x.fe).filter(x=>x!=null), le=o.map(x=>x.le).filter(x=>x!=null), w=(a,t)=>a.filter(x=>Math.abs(x)<=t).length;
+    return {n:o.length,fn:fe.length,fmed:median(fe.map(Math.abs)),fbias:median(fe),f25:w(fe,.25),f50:w(fe,.5),
+      ln:le.length,lmed:median(le.map(Math.abs)),l25:w(le,.25),tsame:o.filter(x=>x.tm==="same").length,tsub:o.filter(x=>x.tm==="sub").length,tnone:o.filter(x=>x.tm==="none").length};};
+  const ok=p=>SC[p.sc].g==="India"&&p.inr&&p.w&&!p.gone;
+  const IN=D.progs.filter(ok), LA=D.launches?D.launches.rows.filter(r=>r.p&&ok(r.p)).map(r=>r.p):[], ISB=D.progs.filter(p=>p.sc==="isb"&&p.inr&&p.w);
+  const all=IN.map(h=>one(h,false));
+  const byTy=KINDS.map(k=>{const ix=IN.map((p,i)=>p.ty===k[0]?i:-1).filter(i=>i>=0);return [k,sum(ix.map(i=>all[i]))];}).filter(x=>x[1].n);
+  return {all:sum(all),allTrue:sum(IN.map(h=>one(h,true))),launch:sum(LA.map(h=>one(h,false))),isb:sum(ISB.map(h=>one(h,false))),byTy};
+}
+function ideaCheckHTML(){
+  const R=ideaCheck(), pc=v=>v==null?"—":Math.round(100*v)+"%", sg=v=>v==null?"—":(v>0?"+":"")+Math.round(100*v)+"%";
+  const of=(a,n)=>n?`${a} of ${n}`:"—";
+  const row=(lab,s,note)=>`<tr><td>${lab}${note?`<div class="meta">${note}</div>`:""}</td><td class="n">${s.n}</td><td class="n">${of(s.tsame,s.n)}</td>
+    <td class="n">${pc(s.fmed)}</td><td class="n">${sg(s.fbias)}</td><td class="n">${of(s.f25,s.fn)}</td><td class="n">${of(s.f50,s.fn)}</td><td class="n">${pc(s.lmed)}</td><td class="n">${of(s.l25,s.ln)}</td></tr>`;
+  const A=R.all;
+  return `<p class="read"><b>The short answer.</b> Across ${A.fn} programmes Indian schools already sell, the typical fee the tool shows lands within 25% of the real fee for ${A.f25} and within 50% for ${A.f50}; its typical miss is ${pc(A.fmed)}${A.fbias!=null?`, and it leans ${A.fbias>0?"high":"low"} by ${pc(Math.abs(A.fbias))} at the median`:""}. Its typical length lands within 25% for ${A.l25} of ${A.ln}. It picks the same topic as our classifier from the title alone for ${A.tsame} of ${A.n}${A.tnone?`, and finds no topic for ${A.tnone}`:""}; with the right topic chosen by hand, fees land within 25% for ${R.allTrue.f25} of ${R.allTrue.fn}${Math.abs(R.allTrue.f25/R.allTrue.fn-A.f25/A.fn)<.05?", so the misses come mostly from how widely schools price similar programmes, not from the topic match":""}. ${R.isb.fbias!=null&&Math.abs(R.isb.fbias)>=.15?`For ISB's own programmes it comes out ${pc(Math.abs(R.isb.fbias))} ${R.isb.fbias<0?"below":"above"} what ISB charges at the median: ${R.isb.fbias<0?"ISB prices above the Indian programmes most like its own":"ISB prices below the Indian programmes most like its own"}. `:""}Read its fee as a range to start from, not a price.</p>
+    <div class="stw"><table class="st"><thead><tr><th>Programmes tested</th><th class="n">Tested</th><th class="n">Same topic from title</th><th class="n">Typical fee miss</th><th class="n">Lean</th><th class="n">Fee within 25%</th><th class="n">Fee within 50%</th><th class="n">Typical length miss</th><th class="n">Length within 25%</th></tr></thead><tbody>
+    ${row("Every programme at Indian schools",R.all,"topic matched from the title, as the tool does by default")}
+    ${row("The same, with the right topic",R.allTrue,"as if the user corrects the topic in step 2")}
+    ${R.launch.n?row("Launches in the last year",R.launch,"the case the tool is for: a new programme"):""}
+    ${row("ISB's own programmes",R.isb,"how the tool would have priced what ISB sells")}
+    ${R.byTy.map(([k,s])=>row(`&nbsp;&nbsp;${k[1]}`,s,"")).join("")}
+    </tbody></table></div>
+    <p class="meta" style="margin-top:10px">Each programme is taken out of the market, then put through the tool as an idea with its own title, format, length and level; the typical fee and length the tool would show are set against what the school publishes. A miss of 25% means the tool said ₹1.25 L or ₹0.75 L where the school charges ₹1 L. "Same topic" compares the tool's first match with the topic our classifier gave the programme; both read keywords, so agreement is not proof that either is right. The check reruns on today's data each time this page opens.</p>`;
 }
 
 /* ---------- what changed: per school, over the period the reader picks ---------- */
