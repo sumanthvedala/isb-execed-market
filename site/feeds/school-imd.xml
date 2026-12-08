@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Market moves: IMD</title>
+<subtitle>What IMD changed</subtitle>
+<link href="https://sumanthvedala.github.io/isb-execed-market/"/>
+<link rel="self" href="https://sumanthvedala.github.io/isb-execed-market/feeds/school-imd.xml"/>
+<id>https://sumanthvedala.github.io/isb-execed-market/feeds/school-imd.xml</id>
+<updated>2026-12-07T00:00:00Z</updated>
+<author><name>ISB Executive Education market intelligence</name></author>
+<entry>
+<title>IMD raises the fee of Strategy for Future Readiness: CHF 5,950 to CHF 6,900 (+16.0%)</title>
+<link href="https://sumanthvedala.github.io/isb-execed-market/#/p/937"/>
+<id>tag:isb-execed-market,2026-12-07:355c65ebd2fdcf57</id>
+<updated>2026-12-07T00:00:00Z</updated>
+<summary>IMD raises the fee of Strategy for Future Readiness: CHF 5,950 to CHF 6,900 (+16.0%). Seen on the school&#x27;s page by 2026-12-07; it was not there on 2026-09-24.</summary>
+</entry>
+<entry>
+<title>IMD changes the length of Transformational Leader</title>
+<link href="https://sumanthvedala.github.io/isb-execed-market/#/p/930"/>
+<id>tag:isb-execed-market,2026-12-07:c40dcff042365e9b</id>
+<updated>2026-12-07T00:00:00Z</updated>
+<summary>IMD changes the length of Transformational Leader. Seen on the school&#x27;s page by 2026-12-07; it was not there on 2026-09-24.</summary>
+</entry>
+<entry>
+<title>IMD launches Inside China&#x27;s Innovation Ecosystem: A Shenzhen Immersion</title>
+<link href="https://www.imd.org/strategy/icie/china-shenzhen-immersion"/>
+<id>tag:isb-execed-market,2026-09-15:ae5931581a7884e1</id>
+<updated>2026-09-15T00:00:00Z</updated>
+<summary>New launch in Strategy, Campus (Shenzhen), fee CHF 10,900. Evidence: Programme page first published 15 Sep 2026; flagged New.</summary>
+</entry>
+</feed>

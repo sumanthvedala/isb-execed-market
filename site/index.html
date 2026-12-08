@@ -65,7 +65,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .brand img{height:36px;width:auto;display:block}
 .brand span{padding-left:16px;border-left:1px solid rgba(255,255,255,.4);line-height:30px}
 nav.main{order:3;flex-basis:100%;display:flex;gap:2px;flex-wrap:wrap;margin-top:6px}
-nav.main a{text-decoration:none;font-size:15px;font-weight:500;color:#fff;padding:10px 14px 9px;border-bottom:4px solid transparent;transition:background .12s}
+nav.main a{text-decoration:none;font-size:15px;font-weight:500;color:#fff;padding:10px 11px 9px;border-bottom:4px solid transparent;transition:background .12s}
 nav.main a:hover{background:rgba(255,255,255,.12)}
 nav.main a.on{border-bottom-color:var(--teal);background:rgba(255,255,255,.08)}
 body.home .find{visibility:hidden}
@@ -379,7 +379,7 @@ dialog.repd::backdrop{background:rgba(20,20,30,.35)}
     <a class="brand" href="#/" aria-label="ISB Executive Education, market intelligence"><img src="brand/logo-white.webp" alt="ISB Executive Education" width="640" height="146"><span>Market intelligence</span></a>
     <nav class="main" id="nav">
       <a href="#/">Search</a><a href="#/schools/india">Indian schools</a><a href="#/schools/global">Global schools</a>
-      <a href="#/types">Programme types</a><a href="#/opportunities">Opportunities</a><a href="#/launches">New launches</a><a href="#/test">Test an idea</a><a href="#/changes">What changed</a>
+      <a href="#/types">Programme types</a><a href="#/opportunities">Opportunities</a><a href="#/launches">New launches</a><a href="#/test">Test an idea</a><a href="#/changes">What changed</a><a href="#/alerts">Alerts</a>
     </nav>
     <div class="find" role="search">
       <input type="search" id="find" placeholder="Find a topic, programme or school" aria-label="Find" autocomplete="off">
@@ -1600,6 +1600,71 @@ function opDrill(c){
       <h3 style="font-size:17px;margin:18px 0 8px">Global schools' ${K.many}</h3>${lst(c.GL,4)}</div></div></div>`;
 }
 
+/* ---------- alerts: a watch list of domains and schools ---------- */
+// The page has no server, so a watch list lives in the link (#/alerts?th=...&sc=...), which can be
+// bookmarked or sent to a stakeholder, and in this browser, which also remembers the last visit
+// so that changes since then stand out. Feeds (site/feeds/, scripts/build_feeds.py) carry the same
+// changes to a feed reader, and "Email this digest" opens a pre-filled email to send.
+const AL_KEY="isbmi.watch";
+const alLoad=()=>{try{return JSON.parse(localStorage.getItem(AL_KEY)||"{}");}catch(e){return {};}};
+const alSave=o=>{try{localStorage.setItem(AL_KEY,JSON.stringify(o));}catch(e){}};
+const slugOf=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const FEEDS="feeds/";
+const alTheme=c=>c.lr?c.lr.th:c.p&&T[c.p.t]?T[c.p.t].th:"";
+let AL=null;
+function alerts(q={}){
+  const st=alLoad();
+  const fromQ=q.th!=null||q.sc!=null;
+  AL={th:fromQ?(q.th||"").split("|").filter(t=>D.themes.includes(t)):(st.th||[]),
+      sc:fromQ?(q.sc||"").split(",").filter(s=>SC[s]):(st.sc||[]),
+      w:WIN.some(x=>x[0]===q.w)?q.w:(st.w||"30"), seen:st.seen||""};
+  // the last visit is the one before this one; this visit becomes the next "last"
+  if(!AL.prev){AL.prev=st.seen||""; alSave({...st,th:AL.th,sc:AL.sc,w:AL.w,seen:W.today});}
+  alDraw();
+}
+function alDraw(){
+  const o={w:AL.w,ours:false}, net=wNet(o), from=net.from;
+  const hitTh=c=>!AL.th.length||AL.th.includes(alTheme(c)), hitSc=c=>!AL.sc.length||AL.sc.includes(c.sc);
+  const keep=c=>c.sch&&c.sc!=="isb"&&!["next_start","level","partner","eligibility","target_audience","alumni_status","capstone","campus_immersion","industry_visit"].includes(c.f)&&wCat(c)!=="fee";
+  const seenK=new Set();
+  const list=[...net.list,...net.found].filter(c=>keep(c)&&hitTh(c)&&hitSc(c)).filter(c=>{const k=c.p?c.p.i+"|"+c.f:c.sc+"|"+c.k+"|"+c.f;if(seenK.has(k))return false;seenK.add(k);return true;}).sort((a,b)=>wRank(a)-wRank(b)||(a.sa<b.sa?1:-1));
+  const fresh=c=>AL.prev&&(c.sa||c.d)>AL.prev;
+  const nFresh=list.filter(fresh).length;
+  const qs=()=>{const p=new URLSearchParams();if(AL.th.length)p.set("th",AL.th.join("|"));if(AL.sc.length)p.set("sc",AL.sc.join(","));if(AL.w!=="30")p.set("w",AL.w);const s=p.toString();return "#/alerts"+(s?"?"+s:"");};
+  history.replaceState(null,"",qs());
+  const what=`${AL.th.length?andList(AL.th.map(esc)):"every domain"}, ${AL.sc.length?andList(AL.sc.map(s=>esc(SC[s].l))):"every school"}`;
+  const ck=(name,val,on,lab)=>`<label class="pillck ${on?"on":""}"><input type="checkbox" data-al="${name}" value="${esc(val)}" ${on?"checked":""}> ${lab}</label>`;
+  const feeds=[["all","All schools, every domain"],...AL.th.map(t=>["theme-"+slugOf(t),t]),...AL.sc.map(s=>["school-"+s,SC[s].n])];
+  $("view").innerHTML=band(`<h1>Alerts</h1>
+    <p class="lead">Pick the domains and schools you care about. You will see what they changed: <b>${plural(list.length,"change")}</b> ${wWin(o).toLowerCase()} for ${what}${AL.prev?`; <b>${nFresh} since your last visit</b> on ${fmtD(AL.prev)}`:""}.</p>
+    <p class="meta" style="max-width:740px">Your choice is kept in this browser and in the page's link: bookmark it, or send the link to a colleague and they see the same watch list.</p>`)+
+    `<div class="cols2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><h3>Domains</h3><div class="chips" style="gap:6px">${D.themes.map(t=>ck("th",t,AL.th.includes(t),esc(t))).join("")}</div></div>
+      <div><h3>Schools</h3><div class="chips" style="gap:6px">${D.schools.filter(s=>s.s!=="isb").map(s=>ck("sc",s.s,AL.sc.includes(s.s),esc(s.l))).join("")}</div>
+        <h3 style="margin-top:18px">Period</h3><select class="pill" id="alw">${opts(WIN,AL.w)}</select>
+        <button type="button" class="lnk" id="alclr" style="margin-left:14px">Clear choices</button></div></div>
+    <div class="tools" style="margin-top:22px"><button type="button" class="btn" id="almail" style="padding:10px 18px;font-size:15px">Email this digest</button>
+      <button type="button" class="lnk" id="alcopy">Copy the link to this watch list</button><span class="meta" id="alok"></span></div>
+    <section style="margin-top:26px"><header><h2>What changed</h2><span class="meta">${list.length} · launches and new programmes first, then the largest moves</span></header>
+      ${list.length?`<div class="rows">${list.map(c=>`<div class="r" style="--cols:150px 90px minmax(0,1fr)" ${c.p?`data-go="#/p/${c.p.i}" tabindex="0"`:""}>
+        <span class="c">${wWhen(c)}${fresh(c)?' <span class="newtag">since last visit</span>':""}</span><span class="c">${esc(SC[c.sc].l)}</span>
+        <span><div class="n">${c.lr?launchName(c.lr):c.p?nameLink(c.p):esc(c.nm)} ${wDelta(c)}</div>
+        <div class="s">${[alTheme(c),c.f!=="listed"&&c.f!=="status"?`${WLAB[c.f]||c.f}: ${wPlain(c,c.b)||"none"} → ${wPlain(c,c.a)||"none"}`:""].filter(Boolean).map(esc).join(" · ")}</div></span></div>`).join("")}</div>`
+      :`<p class="meta">Nothing changed ${wWin(o).toLowerCase()} for this watch list. Try a longer period.</p>`}</section>
+    <section><header><h2>Follow it in a feed reader</h2></header>
+      <p class="read">Each feed carries the same changes, updated with every weekly refresh, for the last 120 days. Add the link to a feed reader, or to any tool that takes RSS or Atom feeds; whether your version of Outlook reads feeds depends on the version.</p>
+      <div class="rows">${feeds.map(([f,l])=>`<div class="r" style="--cols:minmax(0,1fr) auto"><span class="n">${esc(l)}</span><a class="ext" href="${FEEDS}${f}.xml" target="_blank" rel="noopener">${FEEDS}${f}.xml</a></div>`).join("")}</div></section>`;
+  const save=()=>{const st=alLoad();alSave({...st,th:AL.th,sc:AL.sc,w:AL.w});alDraw();};
+  document.querySelectorAll("[data-al]").forEach(i=>i.onchange=()=>{const k=i.dataset.al,v=i.value;AL[k]=i.checked?[...AL[k],v]:AL[k].filter(x=>x!==v);save();});
+  $("alw").onchange=e=>{AL.w=e.target.value;save();};
+  $("alclr").onclick=()=>{AL.th=[];AL.sc=[];save();};
+  $("alcopy").onclick=()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("alok").textContent="Link copied.";},()=>{$("alok").textContent=u;});};
+  $("almail").onclick=()=>{
+    const lines=list.slice(0,25).map(c=>`- ${SC[c.sc].l}: ${c.nm}. ${wDeltaText(c)}${c.f!=="listed"&&c.f!=="status"?` (${wPlain(c,c.b)} to ${wPlain(c,c.a)})`:""}, ${wWhen(c).replace(/<[^>]+>/g,"")}`);
+    const body=[`Market moves ${wWin(o).toLowerCase()} for ${what.replace(/<[^>]+>/g,"")}: ${plural(list.length,"change")}.`,"",...lines,list.length>25?`...and ${list.length-25} more.`:"","",`See them all: ${location.href}`].join("\n");
+    location.href=`mailto:?subject=${encodeURIComponent(`[Market alert] ${plural(list.length,"change")} ${wWin(o).toLowerCase()}`)}&body=${encodeURIComponent(body.slice(0,1800))}`;};
+}
+
 /* ---------- data quality: duplicates, batches and the gaps in the record ---------- */
 // scripts/dedupe.py decides which rows are one programme; data/duplicates.csv holds the team's
 // decisions on the pairs it cannot settle. This page shows both, and what is missing school by school.
@@ -1658,7 +1723,7 @@ function route(){
   ({"":()=>search(q),programmes:()=>search(q),brief:()=>location.replace("#/launches"),launches:()=>launches(q),test:()=>test(q),updates:()=>location.replace("#/changes"),
     changes:()=>!parts[1]||parts[1]==="india"||parts[1]==="global"?changesView(parts[1],q):changesSchool(parts[1],q),
     schools:()=>schools(parts[1]),types:()=>ptypes(q),school:()=>school(parts[1],q),portfolio:()=>location.replace("#/"),
-    topic:()=>topic(parts[1]),p:()=>programme(parts[1]),quality:()=>quality(q),opportunities:()=>opportunities(q)}[at]||notFound)();
+    topic:()=>topic(parts[1]),p:()=>programme(parts[1]),quality:()=>quality(q),opportunities:()=>opportunities(q),alerts:()=>alerts(q)}[at]||notFound)();
   if(q.at&&$(q.at)) $(q.at).scrollIntoView(); else window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);

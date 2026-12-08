@@ -32,7 +32,9 @@ jobs:
           python scripts/coverage_audit.py
           python scripts/what_changed.py
           python scripts/rename_candidates.py
+          python scripts/dedupe.py
           python scripts/build_data.py
+          python scripts/build_feeds.py
           python scripts/build_site.py
       - name: Guardrail - fail if any school's product count moved more than 10%
         run: python scripts/check_drift.py
