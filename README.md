@@ -45,7 +45,7 @@ The team's competitor sheet (the Power BI source) is merged in with
 Every Monday at 02:00 UTC, and on any push that touches the data or scripts:
 
 `build_taxonomy.py` → `apply_renames.py` → `classify.py` → `check_classification.py` → `analyse.py` → `demand_index.py` → `refresh_queue.py` → `link_audit.py`
-→ `coverage_audit.py` → `what_changed.py` → `rename_candidates.py` → `build_data.py` → `build_site.py` → `check_drift.py`
+→ `coverage_audit.py` → `what_changed.py` → `rename_candidates.py` → `dedupe.py` → `build_data.py` → `build_feeds.py` → `build_site.py` → `check_drift.py`
 
 `check_drift.py` fails the build if any school's product count moved more than 10% against
 last month's snapshot, so a broken capture cannot silently rewrite the numbers. Changes on
@@ -205,3 +205,26 @@ committed snapshots — everything downstream is live, the capture is not.
 
 Scraping competitor sites weekly on a schedule is a decision someone senior should take
 knowingly. GitHub runners use shared IPs, which sidesteps attribution but not the question.
+
+## Duplicates, batches and specialisations
+
+`scripts/dedupe.py` finds programmes a school lists more than once (under the team sheet's name and
+the school's, on the school's site and a partner's, or under an old name) and folds each into one row
+on the dashboard, so counts are of unique programmes. It folds only on evidence: the same programme
+page with agreeing names, a shared acronym, or near-identical names with the same fee or start date.
+Weaker pairs are listed on the Data quality page (`#/quality`) and in `outputs/duplicate_candidates.csv`;
+decide them in `data/duplicates.csv` (`same` or `different`). It also reads batch numbers (a batch of 2
+or more is a programme being run again, not a launch), specialisations of a parent programme and the
+school's own flagship label. Catalogues are never edited.
+
+## Opportunities, alerts and the idea check
+
+- **Opportunities** (`#/opportunities`): 15 domains by 6 programme types, ISB against the Indian and global
+  schools, with a call per cell (gap, first mover, defend, lead, contested) by fixed rules shown on the page,
+  and a drill-down to the programmes, fees, launches and demand evidence behind it.
+- **Alerts** (`#/alerts`): pick domains and schools; the page lists what they changed and what is new since
+  your last visit, keeps the choice in the link so it can be sent to a colleague, and opens a pre-filled email
+  digest. `scripts/build_feeds.py` writes Atom feeds of the same changes to `site/feeds/` (all, per theme, per
+  school) on every build.
+- **Test an idea** now carries a back-test: every programme Indian schools sell is put through the tool as an
+  idea, and its suggested fee and length are set against the real ones.
