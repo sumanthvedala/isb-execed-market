@@ -372,17 +372,51 @@ footer a{color:#fff;text-decoration-color:var(--teal)}
 .st .thm{font-size:13px;color:var(--ink-2);min-width:220px}
 @media (max-width:860px){.drill .dg{grid-template-columns:1fr}.kp{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.mxw{display:none}.mxm{display:block}.drill{padding:16px 14px}#ptml{display:none}}
-/* opportunities: one call per cell, by fixed rules; colour carries the call and the label repeats it */
-.om td.oc{height:auto;min-width:118px}
-.om td.oc>button{padding:7px 6px;line-height:1.25}
-.om .ocl{display:block;font-weight:600;font-size:13px}
-.om td.oc small{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap}
-.ok-gap{background:#ffe7d3}.ok-first{background:#d6f8f1}.ok-defend{background:#dfe7ff}.ok-lead{background:var(--isb);color:#fff}.ok-hold{background:var(--ivory)}
-.om td.ok-lead small{color:rgba(255,255,255,.8)}
-.om td.oc.ok-gap{box-shadow:inset 0 0 0 2px var(--coral)}
-i.ok-gap,i.ok-first,i.ok-defend,i.ok-lead,i.ok-hold,i.opk{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
-.ocm{display:inline-block;font:600 12px/1.2 var(--sans);padding:4px 8px;white-space:nowrap}
-.mxm .ocm{text-align:right}
+/* opportunities: the gap grid. Colour carries the status and the label repeats it */
+.ggw{overflow-x:auto;margin-top:4px}
+.gg{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%;min-width:900px}
+.gg th{font-weight:500;font-size:12px;color:var(--ink-3);text-align:center;padding:6px 4px;vertical-align:bottom}
+.gg thead tr:first-child th{font:600 13px/1.25 var(--sans);color:var(--isb);border-bottom:2px solid var(--isb)}
+.gg thead tr:first-child th.l{color:var(--ink-3);font-weight:500;font-size:12px;border-bottom:0}
+.gg th.l,.gg td.l{text-align:left}
+.gg td{padding:0;height:48px;text-align:center;border:0;border-bottom:3px solid #fff}
+.gg td.l{position:sticky;left:0;z-index:1;background:var(--paper);padding:0 12px 0 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.25;width:190px}
+.gg td.l a{text-decoration:none;color:var(--isb);font-weight:500}
+.gg td.l a:hover{text-decoration:underline}
+.gg .g0{border-left:8px solid #fff}
+.gg td.gg-c:not(.g0){border-left:2px solid #fff}
+.gg td.gg-c a{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:48px;padding:4px 6px;text-decoration:none;color:var(--ink)}
+.gg td.gg-c a:hover,.gg td.gg-c a:focus-visible{box-shadow:inset 0 0 0 2px var(--isb);outline:0}
+.gg td.gg-c b{font-weight:600;font-size:13px}
+.gg td.gg-c small{font-size:11px;color:var(--state);opacity:.8;white-space:nowrap}
+.gs-gap{background:#ffe2cb}.gs-gap.strong{background:var(--coral)}
+.gs-partial{background:#fff1bf}
+.gs-covered{background:#d3f6ef}
+td.gs-none{color:var(--silver);background:var(--paper)}
+.gsc{display:inline-block;font:600 12px/1.2 var(--sans);padding:3px 8px;white-space:nowrap;color:var(--ink);vertical-align:1px}
+.gsc.gs-none{background:var(--ivory);color:var(--ink-3)}
+.ggkey{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--ink-2);margin:12px 0 0}
+.ggkey i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}
+.ggkey i.gs-none{box-shadow:inset 0 0 0 1px var(--rule)}
+.ggkey b{font-weight:600;color:var(--ink)}
+.gg.ggd{min-width:640px}
+.ggd td.l{font-size:14px;color:var(--ink-2);font-weight:400}
+.ggblk{padding:16px 0 20px;border-top:1px solid var(--rule)}
+.ggblk:first-of-type{border-top:0;padding-top:0}
+.ggblk h3{font:400 21px/1.2 var(--serif);color:var(--isb);margin:0 0 10px;display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.ggblk h3 a{text-decoration:none}
+.ggblk h3 a:hover{text-decoration:underline}
+.ggst{font:400 13px var(--sans);color:var(--ink-2)}
+.ggt{margin-top:20px;padding-left:14px;border-left:4px solid var(--lgray)}
+.ggt.miss{border-left-color:var(--coral)}
+.ggth{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.ggth>a{font:500 17px/1.3 var(--sans);color:var(--isb);text-decoration:none}
+.ggth>a:hover{text-decoration:underline}
+.ggi{font-size:14px;color:var(--ink-2)}
+.tabs.ggm{margin-top:6px}
+.tabs.ggm a{display:inline-flex;align-items:center;gap:10px;background:var(--paper)}
+.tabs.ggm a.on{background:var(--isb);color:#fff}
+@media (max-width:760px){.gg td.l{font-size:13px;white-space:normal;min-width:120px}}
 /* a tooltip for chart marks and matrix cells: data-tip holds its HTML */
 .tip{position:fixed;z-index:50;pointer-events:none;max-width:320px;background:var(--paper);color:var(--ink);border:1px solid var(--isb);padding:8px 10px;font-size:13px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1777,89 +1811,183 @@ fi.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{if(e.target.closest("#hits a")){$("hits").hidden=true;fi.value="";}else if(!e.target.closest(".find"))$("hits").hidden=true;});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();fi.focus();}});
 
-/* ---------- opportunities: domain x programme type, ISB against India and the world ---------- */
-// One cell per theme (domain) and programme type. Each counts programmes on sale (likely
-// discontinued ones left out) at ISB, at the Indian schools and at the global schools, and
-// names a call by fixed rules on those counts (OPR). A call is a pointer to look closer,
-// not a verdict: it says nothing about ISB's faculty, capacity or margins.
-const OPK=["cxo","tfp","blended","live","campus","self"];
-const OPR={gap:3,first:3,firstIn:1,defend:4,lead:1};
-const OPC={
-  gap:{l:"Gap",d:`ISB sells none; ${OPR.gap} or more Indian schools do`,o:0},
-  first:{l:"First mover",d:`ISB sells none; at most ${OPR.firstIn} Indian school does, but ${OPR.first} or more global schools do`,o:1},
-  defend:{l:"Defend",d:`ISB sells here and ${OPR.defend} or more Indian schools compete`,o:2},
-  lead:{l:"Lead",d:`ISB sells here and at most ${OPR.lead} other Indian school does`,o:3},
-  hold:{l:"Contested",d:"ISB sells here against 2 or 3 Indian schools",o:4}};
-let OP={c:""};
-const opSale=p=>!p.gone;
-function opCell(th,k){
-  const is=PTK[k].is, L=D.progs.filter(p=>opSale(p)&&is(p)&&T[p.t].th===th);
-  const isb=L.filter(p=>p.sc==="isb"), IN=L.filter(p=>SC[p.sc].g==="India"), GL=L.filter(p=>SC[p.sc].g==="Global");
-  const ins=new Set(IN.map(p=>p.sc)).size, gls=new Set(GL.map(p=>p.sc)).size;
-  const la=D.launches?D.launches.rows.filter(r=>r.th===th&&r.p&&is(r.p)):[];
-  const lIN=la.filter(r=>SC[r.sc].g==="India"), lGL=la.filter(r=>SC[r.sc].g==="Global");
-  const call=!isb.length?(ins>=OPR.gap?"gap":ins<=OPR.firstIn&&gls>=OPR.first?"first":"")
-    :ins>=OPR.defend?"defend":ins<=OPR.lead?"lead":"hold";
-  return {th,k,L,isb,IN,GL,ins,gls,la,lIN,lGL,call};
+/* ---------- opportunities: the gap grid, domains by programme type, India and international ----------
+   The layout is the Product & Content Strategy team's gap grid (ISB_Gap_Grid, Dec 2026): domains as
+   rows; TFP, CXO, SMP, executive programmes and online as columns; each split into India and
+   international. Every programme on sale sits in exactly one domain and one column.
+   Domains: the team's ten, plus four rows for the themes that fit none of them (team decision,
+   9 Dec 2026). Leadership takes in senior general management and personal effectiveness, so ISB's
+   SMP, AGMP and GAMP count there. Family business is two topics lifted out of their themes.
+   Columns, in order of precedence: TFP (short, any format); SMP (the topic "General management
+   programmes for senior leaders", any other format); CXO (C-suite); executive programmes (blended, or
+   more than two weeks on campus); online (live online of 12 weeks or more, and self-paced). Programmes
+   with no format published sit in no column.
+   Markets: India is the seven Indian schools, international the eight global schools; platforms are
+   left out, as are likely discontinued programmes.
+   A cell says where ISB stands against the rival schools of one market:
+     Gap: ISB sells none; one or more rival schools do (strong when three or more do).
+     Partial: ISB sells here, but misses a topic that two or more rival schools sell.
+     Covered: ISB sells every topic here that two or more rival schools sell.
+     Not sold: no rival school in this market sells here, and neither does ISB.
+   A topic is a programme's main topic. A cell is a pointer to look closer, not a verdict: it cannot
+   see ISB's faculty, capacity or margins, or demand for custom programmes. */
+const GG_ROWS=[["strategy","Strategy","strategy"],["leadership","Leadership","leadership"],["marketing","Marketing and sales","marketing and sales"],
+  ["finance","Finance","finance"],["operations","Operations and supply chain","operations and supply chain"],["digital","Digital, data and AI","digital, data and AI"],
+  ["innovation","Innovation and entrepreneurship","innovation and entrepreneurship"],["hr","HR and organisational behaviour","HR and organisational behaviour"],
+  ["family","Family business","family business"],["policy","Public policy","public policy"],["governance","Governance and risk","governance and risk"],
+  ["esg","Sustainability and ESG","sustainability and ESG"],["health","Healthcare","healthcare"],["sector","Sector-specific management","sector-specific management"]];
+const GG_TH={"Strategy":"strategy","Leadership & Executive Capability":"leadership","General Management (Integrative)":"leadership",
+  "Personal Effectiveness & Communication":"leadership","Marketing, Sales & Customer":"marketing","Finance & Accounting":"finance",
+  "Operations, Supply Chain & Quality":"operations","AI, Data & Digital":"digital","Innovation & Entrepreneurship":"innovation",
+  "People, Talent & Organisation":"hr","Public Policy, Government & Infrastructure":"policy","Governance, Risk & Legal":"governance",
+  "Sustainability, ESG & Climate":"esg","Healthcare & Life Sciences":"health","Sector-Specific Management":"sector"};
+// by topic name, not id: ids are positions in the taxonomy and move when a topic is added before them
+const ggTopic=n=>(D.topics.find(t=>t.n.startsWith(n))||{}).id;
+const GG_FAM=new Set([ggTopic("Family business succession"),ggTopic("Owner-manager and promoter")].filter(Boolean));
+const GG_SMP=ggTopic("General management programmes for senior leaders");
+const GG_COLS=[
+  ["tfp",{l:"TFP",n:"Topic-focused programmes (TFP)",many:"TFPs",f:"Campus",d:"short programmes on one topic: two weeks or less on campus, or under 12 weeks online"}],
+  ["cxo",{l:"CXO",n:"C-suite (CXO) programmes",many:"CXO programmes",f:"Blended",d:"programmes named for a C-suite role, or filed under C-suite by the school"}],
+  ["smp",{l:"SMP",n:"Senior management programmes (SMP)",many:"senior management programmes",f:"Blended",d:"general management programmes for senior leaders, such as ISB's SMP, AGMP and GAMP, in any format other than a short TFP"}],
+  ["exec",{l:"Executive programmes",n:"Executive programmes",many:"executive programmes",f:"Blended",d:"long programmes with time on campus: blended, or more than two weeks on campus"}],
+  ["online",{l:"Online",n:"Online programmes",many:"online programmes",f:"Live Online",d:"live online programmes of 12 weeks or more, and self-paced courses"}]];
+const GGC=Object.fromEntries(GG_COLS);
+const GG_M={in:{l:"India",g:"India",many:"Indian schools",one:"Indian school"},intl:{l:"International",s:"Intl",g:"Global",many:"international schools",one:"international school"}};
+const GG_SOLD=2, GG_STRONG=3, GG_TOP=15;   // GG_TOP: rows of the ranked list shown before "Show the other"
+const GG_ST={gap:{l:"Gap",d:"ISB sells none; one or more rival schools in the market do"},
+  partial:{l:"Partial",d:`ISB sells here, but misses a topic that ${GG_SOLD} or more rival schools sell`},
+  covered:{l:"Covered",d:`ISB sells every topic here that ${GG_SOLD} or more rival schools sell`},
+  none:{l:"Not sold",d:"no rival school in the market sells here, and neither does ISB"}};
+const ggDom=p=>GG_FAM.has(p.t)?"family":GG_TH[T[p.t].th];
+const ggCol=p=>p.ty==="TFP campus"||p.ty==="TFP online"?"tfp":p.t===GG_SMP&&p.ty!=="Not published"?"smp"
+  :{"C-suite":"cxo","Blended":"exec","On campus":"exec","Live online":"online","Self-paced":"online"}[p.ty]||"";
+let GGBY=null;
+function ggBy(){
+  if(GGBY) return GGBY; GGBY=new Map();
+  D.progs.forEach(p=>{if(p.gone||!["ISB","India","Global"].includes(SC[p.sc].g)) return; const k=ggCol(p), d=ggDom(p); if(!k||!d) return;
+    const key=d+"|"+k; if(!GGBY.has(key)) GGBY.set(key,[]); GGBY.get(key).push(p);});
+  return GGBY;
 }
-const opThemeDem=th=>D.topics.filter(t=>t.th===th&&t.dem>=8).sort((a,b)=>b.dem-a.dem);
+const ggRow=d=>GG_ROWS.find(r=>r[0]===d);
+function ggCell(d,k,m){
+  const ps=ggBy().get(d+"|"+k)||[], isb=ps.filter(p=>p.sc==="isb"), R=ps.filter(p=>SC[p.sc].g===GG_M[m].g);
+  const sch=new Set(R.map(p=>p.sc)), byT=new Map();
+  const at=id=>{if(!byT.has(id)) byT.set(id,{t:T[id],sc:new Set(),ps:[],isb:[]}); return byT.get(id);};
+  R.forEach(p=>{const x=at(p.t); x.sc.add(p.sc); x.ps.push(p);}); isb.forEach(p=>at(p.t).isb.push(p));
+  const tops=[...byT.values()].map(x=>({...x,sold:x.sc.size>=GG_SOLD})), miss=tops.filter(x=>x.sold&&!x.isb.length);
+  const st=!isb.length?(sch.size?"gap":"none"):miss.length?"partial":"covered";
+  const la=D.launches?D.launches.rows.filter(r=>r.p&&SC[r.sc].g===GG_M[m].g&&ggDom(r.p)===d&&ggCol(r.p)===k):[];
+  return {d,k,m,ps,isb,R,sch,tops,miss,st,la,strong:st==="gap"&&sch.size>=GG_STRONG};
+}
+const ggU=(d,k,m)=>`#/opportunities/${d}${k?"/"+k+(m?"?m="+m:""):""}`;
+const ggChip=(st,strong)=>`<span class="gsc gs-${st}${strong?" strong":""}">${GG_ST[st].l}</span>`;
+const ggN=m=>D.schools.filter(s=>s.g===GG_M[m].g).length;
+function ggTip(c){
+  const r=ggRow(c.d), K=GGC[c.k], M=GG_M[c.m];
+  return `<b>${esc(r[1])} · ${esc(K.l)} · ${M.l}: ${GG_ST[c.st].l}</b><br>ISB ${c.isb.length} · ${c.sch.size} of ${ggN(c.m)} ${M.many} sell ${c.R.length}`+
+    (c.st==="partial"?`<br>ISB misses ${plural(c.miss.length,"topic")} that ${GG_SOLD} or more of them sell`:"")+(c.la.length?`<br>${plural(c.la.length,"launch","launches")} in the last year`:"");
+}
+function ggCellTd(c,first){
+  const cls=`gg-c${first?" g0":""}`;
+  if(c.st==="none") return `<td class="${cls} gs-none" aria-label="Not sold">—</td>`;
+  return `<td class="${cls} gs-${c.st}${c.strong?" strong":""}"><a href="${ggU(c.d,c.k,c.m)}" data-tip="${esc(ggTip(c))}" aria-label="${esc(ggRow(c.d)[1]+", "+GGC[c.k].l+", "+GG_M[c.m].l+": "+GG_ST[c.st].l)}">
+    <b>${GG_ST[c.st].l}${c.la.length>=2?" ▲":""}</b><small>ISB ${c.isb.length} · ${c.sch.size}</small></a></td>`;
+}
 function opportunities(q={}){
-  OP.c=q.c||"";
-  const cells=D.themes.map(th=>OPK.map(k=>opCell(th,k)));
-  const flat=cells.flat(), by=c=>flat.filter(x=>x.call===c);
-  const nIN=D.schools.filter(s=>s.g==="India").length, nGL=D.schools.filter(s=>s.g==="Global").length;
-  $("view").innerHTML=band(`<h1>Where ISB should look</h1>
-    <p class="lead">${D.themes.length} domains by ${OPK.length} programme types: ${flat.length} combinations. In each, ISB's programmes on sale against the ${nIN} Indian and ${nGL} global schools we track. <b>${by("gap").length} gaps</b> where Indian rivals sell and ISB does not, <b>${by("first").length} first-mover openings</b> proven abroad and open in India, <b>${by("defend").length} to defend</b> and <b>${by("lead").length} where ISB leads</b>.</p>`)+
-    `<p class="explain"><b>How the calls are made.</b> ${Object.values(OPC).map(c=>`<b>${c.l}</b>: ${c.d}.`).join(" ")} Counts are schools, not programmes, so one school with a long catalogue does not make a market. Likely discontinued programmes are left out; platforms are left out. The arrow ▲ marks combinations where other schools launched two or more programmes in the last year. A call is a pointer to look closer, not a verdict: it cannot see ISB's faculty, capacity or margins, or demand for custom programmes.</p>
-    <div class="kp">${["gap","first","defend","lead"].map(c=>`<div class="${c==="lead"?"me":""}"><b>${by(c).length}</b><span><i class="opk ok-${c}"></i>${OPC[c].l}: ${OPC[c].d}</span></div>`).join("")}</div>
-    <section style="margin-top:30px"><header><h2>The matrix</h2><span class="meta">click a cell for the evidence behind it</span></header>
-      <div class="mxw"><table class="mx om"><tr><th class="l">Domain <span style="font-weight:400">(ISB's programmes on sale)</span></th>${OPK.map(k=>`<th>${PTK[k].tab}</th>`).join("")}<th>Evidenced<br>demand</th></tr>
-      ${cells.map((row,ri)=>{const th=D.themes[ri], dem=opThemeDem(th), isbN=D.progs.filter(p=>p.sc==="isb"&&opSale(p)&&T[p.t].th===th).length, open=row.find(c=>OP.c===c.th+"|"+c.k);
-        return `<tr class="${open?"open":""}"><td class="l"><a href="#/types?th=${encodeURIComponent(th)}" style="text-decoration:none">${esc(th)}</a> <span class="meta">${isbN}</span></td>
-          ${row.map(c=>`<td class="c oc ${c.call?"ok-"+c.call:""} ${OP.c===c.th+"|"+c.k?"sel":""}"><button type="button" data-oc="${esc(c.th+"|"+c.k)}" aria-label="${esc(`${th}, ${PTK[c.k].tab}: ${c.call?OPC[c.call].l:"no call"}. ISB ${c.isb.length}, Indian schools ${c.ins}, global schools ${c.gls}`)}" data-tip="${esc(`<b>${esc(th)} · ${PTK[c.k].tab}</b><br>${c.call?`<b>${OPC[c.call].l}</b>: ${OPC[c.call].d}<br>`:""}ISB ${c.isb.length} · Indian schools ${c.ins} of ${nIN} (${c.IN.length} programmes) · global ${c.gls} of ${nGL} (${c.GL.length})${c.la.length?`<br>${plural(c.la.length,"launch","launches")} by other schools in the last year`:""}`)}">
-            <span class="ocl">${c.call?OPC[c.call].l:"·"}${c.la.length>=2?" ▲":""}</span><small>ISB ${c.isb.length} · IN ${c.ins} · GL ${c.gls}</small></button></td>`).join("")}
-          <td class="oth">${dem.length?`${dem.length} topic${dem.length>1?"s":""}`:"—"}</td></tr>
-          ${open?`<tr><td class="dr" colspan="${OPK.length+2}">${opDrill(open)}</td></tr>`:""}`;}).join("")}
-      </table></div>
-      <div class="mxm">${flat.filter(c=>c.call).sort((a,b)=>OPC[a.call].o-OPC[b.call].o||b.ins-a.ins).map(c=>`<button type="button" data-oc="${esc(c.th+"|"+c.k)}"><span>${esc(c.th)} · ${PTK[c.k].tab}</span><b class="ocm ok-${c.call}">${OPC[c.call].l}</b><span class="meta">ISB ${c.isb.length} · Indian schools ${c.ins} · global ${c.gls}</span></button>${OP.c===c.th+"|"+c.k?opDrill(c):""}`).join("")}</div>
-      <div class="mkey">${Object.entries(OPC).map(([k,c])=>`<span><i class="ok-${k}"></i>${c.l}</span>`).join("")}<span>IN, GL: number of Indian and global schools selling</span><span>▲ two or more launches by other schools in the last year</span></div></section>
-    <section><header><h2>Every call, ranked</h2><span class="meta">gaps first, then by how many Indian schools sell</span></header>
-      <div class="rows"><div class="r hd" style="--cols:minmax(0,1.4fr) 110px 70px 90px 90px 90px 110px"><span>Domain and type</span><span>Call</span><span>ISB</span><span>Indian schools</span><span>Global schools</span><span>Launches, 12 months</span><span>Median fee, Indian</span></div>
-      ${flat.filter(c=>c.call).sort((a,b)=>OPC[a.call].o-OPC[b.call].o||b.ins-a.ins||b.gls-a.gls).map(c=>{const f=median(c.IN.map(p=>p.inr).filter(Boolean));
-        return `<div class="r" style="--cols:minmax(0,1.4fr) 110px 70px 90px 90px 90px 110px" data-oc="${esc(c.th+"|"+c.k)}" tabindex="0" role="button"><span><div class="n">${esc(c.th)}</div><div class="s">${PTK[c.k].tab}</div></span>
-          <span><span class="ocm ok-${c.call}">${OPC[c.call].l}</span></span><span class="c">${c.isb.length}</span><span class="c">${c.ins} <span class="meta">(${c.IN.length})</span></span><span class="c">${c.gls} <span class="meta">(${c.GL.length})</span></span>
-          <span class="c">${c.la.length||"—"}</span><span class="c">${f?lakh(f):"—"}</span></div>`;}).join("")}</div>
-      <p class="meta" style="margin-top:10px">Schools selling, with their programmes in brackets. Launches are those in the Product Team's register matched to a catalogue programme of this type.</p></section>`;
-  const open=c=>{OP.c=OP.c===c?"":c;history.replaceState(null,"","#/opportunities"+(OP.c?"?c="+encodeURIComponent(OP.c):""));opportunities({c:OP.c});
-    const el=document.querySelector(".drill");if(el)el.scrollIntoView({block:"nearest"});};
-  $("view").onclick=e=>{const b=e.target.closest("[data-oc]");if(b&&!e.target.closest("a"))open(b.dataset.oc);if(e.target.closest("[data-oclose]"))open(OP.c);};
-  $("view").onkeydown=e=>{const b=e.target.closest(".r[data-oc]");if(b&&e.key==="Enter")open(b.dataset.oc);};
+  const grid=GG_ROWS.map(([d])=>GG_COLS.map(([k])=>["in","intl"].map(m=>ggCell(d,k,m))));
+  const flat=grid.flat(2), n=(m,st)=>flat.filter(c=>c.m===m&&c.st===st).length;
+  const isbN=d=>GG_COLS.reduce((s,[k])=>s+(ggBy().get(d+"|"+k)||[]).filter(p=>p.sc==="isb").length,0);
+  const sum=m=>`<b>${n(m,"gap")} gaps</b>, ${n(m,"partial")} partial and ${n(m,"covered")} covered`;
+  const off=D.progs.filter(p=>!p.gone&&["ISB","India","Global"].includes(SC[p.sc].g)&&!ggCol(p)).length;
+  const rank=flat.filter(c=>c.st==="gap"||c.st==="partial").sort((a,b)=>(a.st===b.st?0:a.st==="gap"?-1:1)||(a.st==="gap"?b.sch.size-a.sch.size:b.miss.length-a.miss.length)||(a.m===b.m?0:a.m==="in"?-1:1));
+  $("view").innerHTML=band(`<h1>Where ISB has gaps</h1>
+    <p class="lead">${GG_ROWS.length} domains by ${GG_COLS.length} programme types, ISB against the ${ggN("in")} Indian and ${ggN("intl")} international schools we track. Against Indian schools: ${sum("in")}. Against international schools: ${sum("intl")}.</p>
+    <p class="lead" style="font-size:16px">Click a domain for ISB's programmes in it, or a cell for the programmes and topics behind it.</p>`)+
+    `<section style="margin-top:0"><header><h2>The gap grid</h2><span class="meta">programmes on sale today</span></header>
+      <div class="ggw"><table class="gg"><thead>
+        <tr><th class="l" rowspan="2">Domain <span class="meta">(ISB's programmes)</span></th>${GG_COLS.map(([k,K])=>`<th colspan="2" class="g0" title="${esc(K.d)}">${esc(K.l)}</th>`).join("")}</tr>
+        <tr>${GG_COLS.map(()=>`<th class="g0">India</th><th>Intl</th>`).join("")}</tr></thead><tbody>
+      ${grid.map((row,i)=>{const [d,lab]=GG_ROWS[i];return `<tr><td class="l"><a href="${ggU(d)}">${esc(lab)}</a> <span class="meta">${isbN(d)}</span></td>${row.map(pair=>ggCellTd(pair[0],1)+ggCellTd(pair[1],0)).join("")}</tr>`;}).join("")}
+      </tbody></table></div>
+      <div class="ggkey">${["gap","partial","covered"].map(s=>`<span>${s==="gap"?`<i class="gs-gap strong"></i><i class="gs-gap"></i>`:`<i class="gs-${s}"></i>`}<b>${GG_ST[s].l}</b>: ${GG_ST[s].d}${s==="gap"?` (darker: ${GG_STRONG} or more)`:""}.</span>`).join("")}
+        <span><i class="gs-none"></i><b>—</b> Not sold: ${GG_ST.none.d}.</span><span><b>ISB 3 · 7</b>: ISB sells 3 programmes here; 7 rival schools in the market sell.</span><span>▲ two or more launches by rival schools in the last year.</span></div>
+      <p class="explain"><b>How the grid is built.</b> Every programme on sale sits in one domain and one column. ${GG_COLS.map(([k,K])=>`<b>${esc(K.l)}</b>: ${K.d}.`).join(" ")} Leadership takes in senior general management and personal effectiveness. India is the ${ggN("in")} Indian schools; international, the ${ggN("intl")} global schools. Platforms and likely discontinued programmes are left out${off?`, and so are ${off} programmes that publish no format`:""}. A topic is a programme's main topic. A cell is a pointer to look closer, not a verdict: it cannot see ISB's faculty, capacity or margins, or demand for custom programmes.</p></section>
+    <section><header><h2>Every gap and partial, ranked</h2><span class="meta">gaps by how many rival schools sell, then partials by how many topics ISB misses</span></header>
+      <div class="rows"><div class="r hd" style="--cols:minmax(0,1.5fr) 96px 60px 110px 110px"><span>Domain, type and market</span><span>Status</span><span>ISB</span><span>Rival schools</span><span>Topics ISB misses</span></div>
+      ${rank.map((c,i)=>(i===GG_TOP?`</div><details class="fold"><summary>Show the other ${rank.length-GG_TOP}</summary><div class="rows">`:"")+`<a class="r" href="${ggU(c.d,c.k,c.m)}" style="--cols:minmax(0,1.5fr) 96px 60px 110px 110px"><span><div class="n">${esc(ggRow(c.d)[1])} · ${esc(GGC[c.k].l)}</div><div class="s">${GG_M[c.m].l}</div></span>
+        <span>${ggChip(c.st,c.strong)}</span><span class="c">${c.isb.length}</span><span class="c">${c.sch.size} of ${ggN(c.m)} <span class="meta">(${c.R.length})</span></span><span class="c">${c.st==="partial"?c.miss.length:"all"}</span></a>`).join("")}</div>${rank.length>GG_TOP?"</details>":""}
+      <p class="meta" style="margin-top:10px">Rival schools selling, with their programmes in brackets. "Topics ISB misses" counts topics that ${GG_SOLD} or more rival schools sell and ISB does not.</p></section>`;
 }
-function opDrill(c){
-  const K=PTK[c.k], nIN=D.schools.filter(s=>s.g==="India").length;
-  const fee=l=>{const f=l.map(p=>p.inr).filter(Boolean);return f.length?`${lakh(median(f))} <span class="meta">(${f.length} publish)</span>`:"—";};
-  const schoolsOf=l=>andList(count(l,p=>p.sc).map(([s,n])=>`<a href="#/school/${s}">${esc(SC[s].l)}</a> ${n}`));
-  const tops=count(c.L,p=>p.t).slice(0,6).map(([id,n])=>[T[id],n]);
-  const isbOther=D.progs.filter(p=>p.sc==="isb"&&opSale(p)&&T[p.t].th===c.th&&!K.is(p));
-  const why=c.call==="gap"?`${c.ins} of the ${nIN} Indian schools sell ${K.many} here (${c.IN.length} in all); ISB sells none${isbOther.length?`, though it sells ${plural(isbOther.length,"programme")} of other types in this domain`:""}.`
-    :c.call==="first"?`${c.gls} global schools sell ${K.many} here (${c.GL.length} in all) against ${c.ins===0?"no Indian school":"one Indian school"}: proven abroad, open in India.`
-    :c.call==="defend"?`ISB sells ${c.isb.length} here and ${c.ins} Indian schools compete with ${c.IN.length} between them.`
-    :c.call==="lead"?`ISB sells ${c.isb.length} here; ${c.ins===0?"no other Indian school sells one":"only one other Indian school does"}.`
-    :c.call==="hold"?`ISB sells ${c.isb.length} here against ${c.ins} Indian schools.`:`No call: ${c.isb.length?`ISB sells ${c.isb.length}`:"ISB sells none"}, ${c.ins} Indian and ${c.gls} global schools sell.`;
-  const testU=`#/test?t=${encodeURIComponent(c.th)}&f=${encodeURIComponent({cxo:"Blended",tfp:"Campus",blended:"Blended",live:"Live Online",campus:"Campus",self:"Self-paced Online"}[c.k])}${tops.length?`&topic=${tops[0][0].id}`:""}`;
-  const lst=(l,n)=>l.length?`<div class="rows">${progHead(true)}${l.slice().sort((a,b)=>(a.ns||"9")<(b.ns||"9")?-1:1).slice(0,n).map(p=>progRow(p,{compact:true})).join("")}</div>${l.length>n?`<p class="meta">and ${l.length-n} more: <a href="#/types?k=${c.k}&th=${encodeURIComponent(c.th)}">open in Programme types</a></p>`:""}`:`<p class="meta">None on sale.</p>`;
-  return `<div class="drill"><div style="display:flex;gap:16px;align-items:baseline;justify-content:space-between"><h3>${esc(c.th)} · ${K.tab}${c.call?` <span class="ocm ok-${c.call}">${OPC[c.call].l}</span>`:""}</h3><button type="button" class="lnk" data-oclose="1">Close</button></div>
-    <p style="margin:10px 0 0;max-width:780px">${why}</p>
-    <dl class="facts"><div><dt>ISB</dt><dd>${c.isb.length?andList(c.isb.map(p=>`<a href="#/p/${p.i}">${esc(p.n)}</a>`)):"none"}</dd></div>
-      <div><dt>Indian schools selling</dt><dd>${c.IN.length?schoolsOf(c.IN):"none"}</dd></div>
-      <div><dt>Global schools selling</dt><dd>${c.GL.length?schoolsOf(c.GL):"none"}</dd></div>
-      <div><dt>Median fee</dt><dd>Indian ${fee(c.IN)}<br>Global ${fee(c.GL)}${c.isb.length?`<br>ISB ${fee(c.isb)}`:""}</dd></div>
-      <div><dt>Launched by other schools, last 12 months</dt><dd>${c.la.length?andList(c.la.slice(0,4).map(r=>`${esc(r.n)} <span class="meta">(${esc(SC[r.sc].l)})</span>`))+(c.la.length>4?` and ${c.la.length-4} more`:""):"none on record"}</dd></div></dl>
-    <div class="dg"><div><h3 style="font-size:17px;margin:4px 0 8px">Topics sold here, and what research says</h3>
-      ${tops.length?`<div class="rows">${tops.map(([t,n])=>`<a class="r" href="#/topic/${t.id}" style="--cols:minmax(0,1fr) 40px 150px"><span><div class="n">${esc(t.n)}</div><div class="s">${esc(t.st)}${t.call?` · topic call: ${esc(t.call.toLowerCase())}, ${esc(t.callw)}`:""}</div></span><span class="c">${n}</span><span class="c">${t.dem?`${DEM(t)} demand (${plural(t.srcs,"report")})`:`<span class="meta">no published research</span>`}${t.con?' <span class="mark gone" title="At least one source says demand is falling">contested</span>':""}</span></a>`).join("")}</div>`:`<p class="meta">Nothing on sale.</p>`}
-      <p style="margin-top:14px"><a class="go" href="${testU}">Test a programme idea here →</a></p></div>
-      <div><h3 style="font-size:17px;margin:4px 0 8px">Indian schools' ${K.many}, soonest run first</h3>${lst(c.IN,6)}
-      <h3 style="font-size:17px;margin:18px 0 8px">Global schools' ${K.many}</h3>${lst(c.GL,4)}</div></div></div>`;
+
+// a domain: ISB's programmes in it first, then where it stands, what it misses, and who else sells
+function ggDomain(d){
+  const r=ggRow(d); if(!r) return notFound();
+  const [,lab,low]=r, cells=GG_COLS.map(([k])=>({k,in:ggCell(d,k,"in"),intl:ggCell(d,k,"intl")}));
+  const all=GG_COLS.flatMap(([k])=>ggBy().get(d+"|"+k)||[]), isb=all.filter(p=>p.sc==="isb");
+  const src=d==="family"?["family business succession","owner-manager and promoter programmes"]:Object.keys(GG_TH).filter(t=>GG_TH[t]===d).map(t=>t.toLowerCase().replace(/ & /g," and ").replace("ai,","AI,").replace("esg","ESG"));
+  const byCol=GG_COLS.map(([k,K])=>[k,K,isb.filter(p=>ggCol(p)===k)]).filter(x=>x[2].length);
+  // topics rivals sell in this domain that ISB sells in no column of it
+  const isbT=new Set(isb.map(p=>p.t)), tm=new Map();
+  all.filter(p=>p.sc!=="isb").forEach(p=>{if(!tm.has(p.t)) tm.set(p.t,{t:T[p.t],in:new Set(),intl:new Set(),k:new Set()}); const x=tm.get(p.t);
+    x[SC[p.sc].g==="India"?"in":"intl"].add(p.sc); x.k.add(GGC[ggCol(p)].l);});
+  const miss=[...tm.values()].filter(x=>!isbT.has(x.t.id)&&(x.in.size>=GG_SOLD||x.intl.size>=GG_SOLD)).sort((a,b)=>b.in.size-a.in.size||b.intl.size-a.intl.size);
+  const schools=D.schools.filter(s=>s.g==="ISB"||s.g==="India"||s.g==="Global").map(s=>({s,by:GG_COLS.map(([k])=>(ggBy().get(d+"|"+k)||[]).filter(p=>p.sc===s.s).length)}))
+    .map(x=>({...x,n:x.by.reduce((a,b)=>a+b,0)})).filter(x=>x.n).sort((a,b)=>(a.s.g==="ISB"?-1:b.s.g==="ISB"?1:0)||(a.s.g===b.s.g?0:a.s.g==="India"?-1:1)||b.n-a.n);
+  $("view").innerHTML=band(`<p class="crumb"><a href="#/opportunities">Where ISB has gaps</a></p><h1>${esc(lab)} at ISB Executive Education</h1>
+    <p class="lead">ISB sells <b>${plural(isb.length,"programme")}</b> in ${esc(low)}${byCol.length?`: ${andList(byCol.map(([k,K,l])=>`${l.length} ${l.length===1?K.many.replace(/s$/,""):K.many}`))}`:""}. ${D.schools.filter(s=>s.g==="India").filter(s=>all.some(p=>p.sc===s.s)).length} Indian and ${D.schools.filter(s=>s.g==="Global").filter(s=>all.some(p=>p.sc===s.s)).length} international schools sell ${all.filter(p=>p.sc!=="isb").length} between them.</p>
+    <p class="meta" style="font-size:14px">${esc(lab)} here covers ${andList(src.map(esc))}.</p>`)+
+    `<section style="margin-top:0"><header><h2>Where ISB stands</h2><span class="meta">click a cell for the programmes and topics behind it</span></header>
+      <div class="ggw"><table class="gg ggd"><thead><tr><th class="l"></th>${GG_COLS.map(([k,K])=>`<th class="g0" title="${esc(K.d)}">${esc(K.l)}</th>`).join("")}</tr></thead><tbody>
+        ${["in","intl"].map(m=>`<tr><td class="l">Against ${GG_M[m].many}</td>${cells.map(c=>ggCellTd(c[m],1)).join("")}</tr>`).join("")}</tbody></table></div></section>
+    <section><header><h2>ISB's ${esc(low)} programmes</h2><span class="meta">by programme type, soonest run first</span></header>
+      ${GG_COLS.map(([k,K])=>{const l=isb.filter(p=>ggCol(p)===k).sort((a,b)=>(a.ns||"9")<(b.ns||"9")?-1:1), c=cells.find(x=>x.k===k);
+        return `<div class="ggblk"><header><h3><a href="${ggU(d,k,"in")}">${esc(K.n)}</a> <span class="ggst">${ggChip(c.in.st,c.in.strong)} India · ${ggChip(c.intl.st,c.intl.strong)} international</span></h3></header>
+          ${l.length?`<div class="rows">${progHead(true,true)}${l.map(p=>progRow(p,{compact:true,dates:true,noSchool:true})).join("")}</div>`
+            :`<p class="meta">None. ${c.in.sch.size?`${c.in.sch.size} Indian ${c.in.sch.size===1?"school sells":"schools sell"} ${c.in.R.length}`:"No Indian school sells one"}; ${c.intl.sch.size?`${c.intl.sch.size} international ${c.intl.sch.size===1?"school sells":"schools sell"} ${c.intl.R.length}`:"no international school does"}.</p>`}</div>`;}).join("")}</section>
+    <section><header><h2>What rivals sell that ISB doesn't</h2><span class="meta">topics two or more rival schools in one market sell, in any programme type, and ISB sells in none</span></header>
+      ${miss.length?`<div class="stw"><table class="st"><thead><tr><th>Topic</th><th>Sold as</th><th class="n">Indian schools</th><th class="n">International schools</th><th>Demand</th></tr></thead><tbody>
+        ${miss.map(x=>`<tr data-go="#/topic/${x.t.id}"><td><a href="#/topic/${x.t.id}">${esc(x.t.n)}</a></td><td class="meta">${[...x.k].map(esc).join(", ")}</td><td class="n">${x.in.size||"—"}</td><td class="n">${x.intl.size||"—"}</td><td class="meta">${x.t.dem?DEM(x.t):"no research"}</td></tr>`).join("")}</tbody></table></div>`
+        :`<p class="meta">None: ISB sells every topic in ${esc(low)} that two or more rival schools sell.</p>`}</section>
+    <section><header><h2>Who sells ${esc(low)} programmes</h2><span class="meta">programmes on sale, by type</span></header>
+      <div class="stw"><table class="st"><thead><tr><th>School</th>${GG_COLS.map(([k,K])=>`<th class="n">${esc(K.l)}</th>`).join("")}<th class="n">All</th></tr></thead><tbody>
+        ${schools.map(x=>`<tr class="${x.s.g==="ISB"?"me":""}" data-go="#/school/${x.s.s}"><td><a href="#/school/${x.s.s}">${esc(x.s.n)}</a> <span class="meta">${x.s.g==="ISB"?"":x.s.g==="India"?"India":"international"}</span></td>${x.by.map(v=>`<td class="n">${v||"—"}</td>`).join("")}<td class="n"><b>${x.n}</b></td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+// one cell: a domain, a programme type and a market. ISB's programmes, then every topic with the rivals' programmes in it
+function ggCellPage(d,k,q){
+  const r=ggRow(d), K=GGC[k]; if(!r||!K) return notFound();
+  const m=q.m==="intl"?"intl":"in", M=GG_M[m], c=ggCell(d,k,m), [,lab,low]=r;
+  const fee=l=>{const f=l.map(p=>p.inr).filter(Boolean);return f.length?lakh(median(f)):"—";};
+  const fees=l=>{const f=l.map(p=>p.inr).filter(Boolean);return f.length?`${lakh(median(f))} <span class="meta">median of ${f.length}</span>`:"not published";};
+  const nM=ggN(m), names=l=>andList(l.slice(0,3).map(x=>esc(x.t.n)))+(l.length>3?` and ${l.length-3} more`:"");
+  const say={gap:`ISB sells no ${K.many} in ${esc(low)}. ${c.sch.size} of the ${nM} ${M.many} do, with ${plural(c.R.length,"programme")} between them.`,
+    partial:`ISB sells ${c.isb.length}; ${c.sch.size} of the ${nM} ${M.many} sell ${c.R.length}. ISB misses ${plural(c.miss.length,"topic")} that ${GG_SOLD} or more of them sell: ${names(c.miss)}.`,
+    covered:c.sch.size?`ISB sells ${c.isb.length}; ${c.sch.size} of the ${nM} ${M.many} sell ${c.R.length}. ISB sells every topic that ${GG_SOLD} or more of them sell.`:`ISB sells ${c.isb.length}, and no ${M.one} sells any.`,
+    none:`No ${M.one} sells ${K.many} in ${esc(low)}, and neither does ISB.`}[c.st];
+  const tops=c.tops.filter(x=>x.ps.length).sort((a,b)=>(b.sold&&!b.isb.length)-(a.sold&&!a.isb.length)||b.sc.size-a.sc.size||b.ps.length-a.ps.length);
+  const main=tops.filter(x=>x.sold), thin=tops.filter(x=>!x.sold);
+  const isbOnly=c.tops.filter(x=>!x.ps.length&&x.isb.length);
+  const blk=x=>`<div class="ggt ${x.sold&&!x.isb.length?"miss":""}"><div class="ggth"><a href="#/topic/${x.t.id}">${esc(x.t.n)}</a>
+      <span class="meta">${plural(x.sc.size,"school")} · ${plural(x.ps.length,"programme")} · median fee ${fee(x.ps)} · ${x.t.dem?DEM(x.t)+" demand":"no research"}</span>
+      <span class="ggi">${x.isb.length?`ISB: ${andList(x.isb.map(p=>`<a href="#/p/${p.i}">${esc(p.n)}</a>`))}`:x.sold?`<span class="gsc gs-gap">ISB: none</span>`:"ISB: none"}</span></div>
+    <div class="rows">${x.ps.slice().sort((a,b)=>SC[a.sc].l.localeCompare(SC[b.sc].l)||((a.ns||"9")<(b.ns||"9")?-1:1)).map(p=>progRow(p,{compact:true,dates:true})).join("")}</div></div>`;
+  const other=ggCell(d,k,m==="in"?"intl":"in");
+  const testU=`#/test?t=${encodeURIComponent((c.miss[0]||tops[0]||{t:{n:lab}}).t.n)}&f=${encodeURIComponent(K.f)}${(c.miss[0]||tops[0])?`&topic=${(c.miss[0]||tops[0]).t.id}`:""}`;
+  $("view").innerHTML=band(`<p class="crumb"><a href="#/opportunities">Where ISB has gaps</a> · <a href="${ggU(d)}">${esc(lab)} at ISB</a></p>
+    <h1>${esc(lab)} · ${esc(K.n)}</h1>
+    <div class="tabs ggm">${["in","intl"].map(x=>{const cc=x===m?c:other;return `<a href="${ggU(d,k,x)}" class="${x===m?"on":""}">Against ${GG_M[x].many} ${ggChip(cc.st,cc.strong)}</a>`;}).join("")}</div>
+    <p class="lead" style="margin-top:16px">${say}</p>
+    <p class="meta" style="font-size:14px">${esc(K.n)}: ${esc(K.d)}.</p>`)+
+    `<dl class="facts"><div><dt>ISB's median fee here</dt><dd>${fees(c.isb)}</dd></div><div><dt>${M.many}' median fee here</dt><dd>${fees(c.R)}</dd></div>
+      <div><dt>${M.many} selling</dt><dd>${c.sch.size?andList(count(c.R,p=>p.sc).map(([s,n])=>`<a href="#/school/${s}">${esc(SC[s].l)}</a> ${n}`)):"none"}</dd></div>
+      <div><dt>Launched by ${M.many}, last 12 months</dt><dd>${c.la.length?andList(c.la.slice(0,4).map(r=>`${esc(r.n)} <span class="meta">(${esc(SC[r.sc].l)})</span>`))+(c.la.length>4?` and ${c.la.length-4} more`:""):"none on record"}</dd></div></dl>
+    <section style="margin-top:32px"><header><h2>ISB's ${esc(K.many)} in ${esc(low)}</h2></header>
+      ${c.isb.length?`<div class="rows">${progHead(true,true)}${c.isb.map(p=>progRow(p,{compact:true,dates:true,noSchool:true})).join("")}</div>`:`<p class="meta">None on sale.</p>`}</section>
+    <section><header><h2>Topics, and ${M.many}' programmes in each</h2><span class="meta">topics ISB misses first, then by how many schools sell</span></header>
+      ${main.length?main.map(blk).join(""):`<p class="meta">No topic here is sold by ${GG_SOLD} or more ${M.many}.</p>`}
+      ${thin.length?`<details class="fold"${main.length?"":" open"}><summary>${plural(thin.length,"more topic")} sold by one ${M.one}</summary>${thin.map(blk).join("")}</details>`:""}
+      ${isbOnly.length?`<p class="meta" style="margin-top:14px">Sold here by ISB and by no ${M.one}: ${andList(isbOnly.map(x=>`<a href="#/topic/${x.t.id}">${esc(x.t.n)}</a>`))}.</p>`:""}
+      <p style="margin-top:22px"><a class="go" href="${testU}">Test a programme idea here →</a></p></section>`;
 }
 
 /* ---------- alerts: a watch list of domains and schools ---------- */
@@ -1985,7 +2113,7 @@ function route(){
   ({"":()=>search(q),programmes:()=>search(q),brief:()=>location.replace("#/launches"),launches:()=>launches(q),test:()=>test(q),updates:()=>location.replace("#/changes"),
     changes:()=>!parts[1]||parts[1]==="india"||parts[1]==="global"?changesView(parts[1],q):changesSchool(parts[1],q),
     schools:()=>schools(parts[1]),types:()=>ptypes(q),school:()=>school(parts[1],q),portfolio:()=>location.replace("#/"),
-    topic:()=>topic(parts[1]),p:()=>programme(parts[1]),quality:()=>quality(q),opportunities:()=>opportunities(q),alerts:()=>alerts(q)}[at]||notFound)();
+    topic:()=>topic(parts[1]),p:()=>programme(parts[1]),quality:()=>quality(q),opportunities:()=>!parts[1]?opportunities(q):!parts[2]?ggDomain(parts[1]):ggCellPage(parts[1],parts[2],q),alerts:()=>alerts(q)}[at]||notFound)();
   if(q.at&&$(q.at)) $(q.at).scrollIntoView(); else window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);

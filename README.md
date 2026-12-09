@@ -219,9 +219,15 @@ school's own flagship label. Catalogues are never edited.
 
 ## Opportunities, alerts and the idea check
 
-- **Opportunities** (`#/opportunities`): 15 domains by 6 programme types, ISB against the Indian and global
-  schools, with a call per cell (gap, first mover, defend, lead, contested) by fixed rules shown on the page,
-  and a drill-down to the programmes, fees, launches and demand evidence behind it.
+- **Opportunities** (`#/opportunities`): the team's gap grid. 14 domains (the team's 10, plus governance and
+  risk, sustainability and ESG, healthcare and sector-specific management) by 5 programme types (TFP, CXO, SMP,
+  executive programmes, online), each split into India and international. Each cell says where ISB stands
+  against that market's schools: Gap (ISB sells none, rivals do), Partial (ISB sells, but misses a topic two
+  or more rivals sell), Covered, or Not sold. Leadership takes in senior general management, so ISB's SMP, AGMP
+  and GAMP count there. Clicking a domain opens "<domain> at ISB Executive Education" (ISB's programmes by type,
+  where it stands, the topics rivals sell that ISB doesn't, and who sells what); clicking a cell opens that
+  type and market (ISB's programmes, then every topic with the rivals' programmes in it, missing topics
+  first). Rules and column definitions are at the top of the opportunities code in `site/dashboard.tpl.html`.
 - **Alerts** (`#/alerts`): pick domains and schools; the page lists what they changed and what is new since
   your last visit, keeps the choice in the link so it can be sent to a colleague, and opens a pre-filled email
   digest. `scripts/build_feeds.py` writes Atom feeds of the same changes to `site/feeds/` (all, per theme, per
