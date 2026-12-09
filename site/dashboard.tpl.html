@@ -1835,15 +1835,16 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/
 
 /* ---------- opportunities: the gap grid, domains by programme type, India and international ----------
    The layout is the Product & Content Strategy team's gap grid (ISB_Gap_Grid, Dec 2026): domains as
-   rows; TFP, CXO, SMP, executive programmes and online as columns; each split into India and
+   rows; TFP, CXO, executive programmes and online as columns; each split into India and
    international. Every programme on sale sits in exactly one domain and one column.
    Domains: the team's ten, plus four rows for the themes that fit none of them (team decision,
    9 Dec 2026). Leadership takes in senior general management and personal effectiveness, so ISB's
    SMP, AGMP and GAMP count there. Family business is two topics lifted out of their themes.
-   Columns, in order of precedence: TFP (short, any format); SMP (the topic "General management
-   programmes for senior leaders", any other format); CXO (C-suite); executive programmes (blended, or
-   more than two weeks on campus); online (live online of 12 weeks or more, and self-paced). Programmes
-   with no format published sit in no column.
+   Columns, in order of precedence: CXO (the topic "General management programmes for senior leaders"
+   at any length, then C-suite); TFP (short, any format); executive programmes (blended, or more than
+   two weeks on campus); online (live online of 12 weeks or more, and self-paced). Programmes with no
+   format published sit in no column. The workbook's SMP column is folded into CXO: GMP, AGMP and SMP
+   are CXO-level programmes, not TFPs, whatever their length (team decision, 9 Dec 2026).
    Markets: India is the seven Indian schools, international the eight global schools; platforms are
    left out, as are likely discontinued programmes.
    A cell says where ISB stands against the rival schools of one market:
@@ -1869,8 +1870,7 @@ const GG_FAM=new Set([ggTopic("Family business succession"),ggTopic("Owner-manag
 const GG_SMP=ggTopic("General management programmes for senior leaders");
 const GG_COLS=[
   ["tfp",{l:"TFP",n:"Topic-focused programmes (TFP)",many:"TFPs",f:"Campus",d:"short programmes on one topic: two weeks or less on campus, or under 12 weeks online"}],
-  ["cxo",{l:"CXO",n:"C-suite (CXO) programmes",many:"CXO programmes",f:"Blended",d:"programmes named for a C-suite role, or filed under C-suite by the school"}],
-  ["smp",{l:"SMP",n:"Senior management programmes (SMP)",many:"senior management programmes",f:"Blended",d:"general management programmes for senior leaders, such as ISB's SMP, AGMP and GAMP, in any format other than a short TFP"}],
+  ["cxo",{l:"CXO",n:"C-suite (CXO) programmes",many:"CXO programmes",f:"Blended",d:"programmes named for a C-suite role or filed under C-suite by the school, and general management programmes for senior leaders such as ISB's SMP, AGMP and GAMP, at any length"}],
   ["exec",{l:"Executive programmes",n:"Executive programmes",many:"executive programmes",f:"Blended",d:"long programmes with time on campus: blended, or more than two weeks on campus"}],
   ["online",{l:"Online",n:"Online programmes",many:"online programmes",f:"Live Online",d:"live online programmes of 12 weeks or more, and self-paced courses"}]];
 const GGC=Object.fromEntries(GG_COLS);
@@ -1881,7 +1881,7 @@ const GG_ST={gap:{l:"Gap",d:"ISB sells none; one or more rival schools in the ma
   covered:{l:"Covered",d:`ISB sells every topic here that ${GG_SOLD} or more rival schools sell`},
   none:{l:"Not sold",d:"no rival school in the market sells here, and neither does ISB"}};
 const ggDom=p=>GG_FAM.has(p.t)?"family":GG_TH[T[p.t].th];
-const ggCol=p=>p.ty==="TFP campus"||p.ty==="TFP online"?"tfp":p.t===GG_SMP&&p.ty!=="Not published"?"smp"
+const ggCol=p=>p.ty==="Not published"?"":p.t===GG_SMP?"cxo":p.ty==="TFP campus"||p.ty==="TFP online"?"tfp"
   :{"C-suite":"cxo","Blended":"exec","On campus":"exec","Live online":"online","Self-paced":"online"}[p.ty]||"";
 let GGBY=null;
 function ggBy(){
@@ -2034,6 +2034,7 @@ function ggSchoolMatrix(c){
 
 // one cell: a domain, a programme type and a market. The open space first, then ISB's programmes, then every topic in detail
 function ggCellPage(d,k,q){
+  if(k==="smp"){location.replace(ggU(d,"cxo",q.m==="intl"?"intl":"in"));return;}   // the SMP column was folded into CXO
   const r=ggRow(d), K=GGC[k]; if(!r||!K) return notFound();
   const m=q.m==="intl"?"intl":"in", M=GG_M[m], c=ggCell(d,k,m), [,lab,low]=r;
   const fee=l=>{const f=l.map(p=>p.inr).filter(Boolean);return f.length?lakh(median(f)):"—";};

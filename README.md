@@ -220,11 +220,12 @@ school's own flagship label. Catalogues are never edited.
 ## Opportunities, alerts and the idea check
 
 - **Opportunities** (`#/opportunities`): the team's gap grid. 14 domains (the team's 10, plus governance and
-  risk, sustainability and ESG, healthcare and sector-specific management) by 5 programme types (TFP, CXO, SMP,
+  risk, sustainability and ESG, healthcare and sector-specific management) by 4 programme types (TFP, CXO,
   executive programmes, online), each split into India and international. Each cell says where ISB stands
   against that market's schools: Gap (ISB sells none, rivals do), Partial (ISB sells, but misses a topic two
   or more rivals sell), Covered, or Not sold. Leadership takes in senior general management, so ISB's SMP, AGMP
-  and GAMP count there. Clicking a domain opens "<domain> at ISB Executive Education": where it stands, then an
+  and GAMP count there, under CXO: general management programmes for senior leaders (GMP, AGMP, SMP and
+  the like) count as CXO at any length, never as TFP, so the workbook's SMP column is folded into CXO. Clicking a domain opens "<domain> at ISB Executive Education": where it stands, then an
   open-space map of every topic by programme type (navy where ISB sells, coral where two or more rivals sell
   and ISB doesn't, darker coral at three or more, grey for one rival), with India and international tabs,
   then ISB's programmes and who sells what. Clicking a cell opens that type and market: counts of open topics,
