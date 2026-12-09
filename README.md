@@ -224,10 +224,13 @@ school's own flagship label. Catalogues are never edited.
   executive programmes, online), each split into India and international. Each cell says where ISB stands
   against that market's schools: Gap (ISB sells none, rivals do), Partial (ISB sells, but misses a topic two
   or more rivals sell), Covered, or Not sold. Leadership takes in senior general management, so ISB's SMP, AGMP
-  and GAMP count there. Clicking a domain opens "<domain> at ISB Executive Education" (ISB's programmes by type,
-  where it stands, the topics rivals sell that ISB doesn't, and who sells what); clicking a cell opens that
-  type and market (ISB's programmes, then every topic with the rivals' programmes in it, missing topics
-  first). Rules and column definitions are at the top of the opportunities code in `site/dashboard.tpl.html`.
+  and GAMP count there. Clicking a domain opens "<domain> at ISB Executive Education": where it stands, then an
+  open-space map of every topic by programme type (navy where ISB sells, coral where two or more rivals sell
+  and ISB doesn't, darker coral at three or more, grey for one rival), with India and international tabs,
+  then ISB's programmes and who sells what. Clicking a cell opens that type and market: counts of open topics,
+  then a topic-by-school dot matrix with ISB in the first column ("Open" where ISB is absent), then each
+  topic's programmes in a fold that opens from the matrix or from a map cell (`&at=gt-<topic id>`). Rules
+  and column definitions are at the top of the opportunities code in `site/dashboard.tpl.html`.
 - **Alerts** (`#/alerts`): pick domains and schools; the page lists what they changed and what is new since
   your last visit, keeps the choice in the link so it can be sent to a colleague, and opens a pre-filled email
   digest. `scripts/build_feeds.py` writes Atom feeds of the same changes to `site/feeds/` (all, per theme, per
