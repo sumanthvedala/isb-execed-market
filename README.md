@@ -233,8 +233,19 @@ school's own flagship label. Catalogues are never edited.
 
 Test an idea sizes the market for a proposed programme, a year from today, at the Indian schools and
 platforms (ISB included). TAM is every programme on sale in the idea's topic (its sub-theme when fewer than
-five sit there): runs a year x participants per run x published fee. SAM is the part of TAM of the same
-programme type, priced between half and twice the idea's fee. SOM is ISB's capacity: runs a year x seats x
-expected fill x the idea's fee, entered on the page. Runs a year come from published dates (low: published
-runs only; base: one run for every programme with no date). Participants per run are ISB's average cohort
-by programme type, set by the team in `COHORT` in `site/dashboard.tpl.html`; until set, the page asks for them.
+five sit there; the page lets you switch): runs a year x participants per run x published fee. SAM is the
+part of TAM of the same programme type, priced between half and twice the idea's fee. SOM is ISB's plan:
+runs a year x seats x expected fill x the idea's fee.
+
+Every figure the team types sits in one panel above the table, in two steps: the market today (participants
+per run and runs a year of each programme, by programme type) and ISB's plan (runs, seats, fill). Typing
+updates the table at once. Runs a year: published dates rarely go past a programme's next intake (of 368 TFP
+campus programmes at Indian schools, 7 show a second date in the next 12 months and none a third), so each
+range runs from published dates only (low) to the runs a year set for the type (high; 1 until set).
+Participants per run are ISB's average cohort by programme type. The team can fix both for everyone in
+`COHORT` and `RUNS` in `site/dashboard.tpl.html`; until then what a reader types is kept in their browser,
+and "Copy a link to this test" carries it, so a shared link shows the same numbers.
+
+SOM is capacity, not derived from SAM (team decision, 8 Dec 2026), so it can come out bigger than SAM or
+TAM. When it does, the page says so in a coral box and says how many runs a year each programme in the SAM
+would need for the segment to train as many people as ISB plans to.

@@ -266,6 +266,38 @@ svg text{font:12px var(--sans);fill:var(--ink-3)}
 .test .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .test input,.test select,.test textarea{width:100%;min-width:0}
 @media (max-width:860px){.test{grid-template-columns:1fr;gap:28px}.test form{position:static}}
+/* market sizing: every figure the team types sits in one panel above the table, in two steps.
+   The step titles are not h2/h3, so they carry no "Report issue" link: they hold inputs, not data. */
+.mzin{background:var(--mist);border-top:4px solid var(--blue);margin:4px 0 20px}
+.mzc{padding:18px 20px 16px}
+.mzc+.mzc{border-top:1px solid var(--lgray)}
+.mzh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 16px/1.3 var(--sans);color:var(--isb);margin:0 0 12px}
+.mzh b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--isb);color:#fff;font-size:13px}
+.mzh span{font-weight:400;font-size:13px;color:var(--ink-3)}
+.test .mzin input[type=number]{width:96px;border:1px solid var(--silver);background:#fff;padding:8px 10px;font-size:16px;font-variant-numeric:tabular-nums}
+.test .mzin input[type=number]:hover{border-color:var(--mattle)}
+.test .mzin input[type=number]:focus{border-color:var(--blue)}
+.test .mzin input.need{border:2px solid var(--coral);padding:7px 9px}
+.mzsc{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--ink-2)}
+.mzsc .tabs button{padding:6px 12px;font-size:13.5px}
+.mzt{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+.mzt th{font-size:12px;font-weight:500;color:var(--ink-2);text-align:left;padding:0 14px 6px 0;vertical-align:bottom;white-space:nowrap}
+.mzt th span{display:block;font-weight:400;color:var(--ink-3)}
+.mzt td{padding:9px 14px 9px 0;border-top:1px solid var(--lgray);vertical-align:middle}
+.mzt td:first-child{width:100%}
+.mzt td b{font-weight:600}
+.mzp{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
+.mzp .u{display:flex;align-items:center;gap:6px;flex-direction:row}
+.mzp .u i{font-style:normal;font-size:15px;color:var(--ink-2)}
+.mzfee{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2)}
+.mzfee b{font-size:16px;font-weight:600;color:var(--ink);line-height:24px;padding:9px 0}
+.mzeq{margin:14px 0 0;font-size:15px}
+.mzeq b{color:var(--isb);font-weight:600}
+.explain.mzwarn{border-left-color:var(--coral);background:#fff4ea;color:var(--ink)}
+.st tr.over td{background:#fff4ea}
+.st tr.over td b{color:var(--warn)}
+#msz .st td:first-child{min-width:190px}
+@media (max-width:560px){.mzc{padding:16px 14px}.test .mzin input[type=number]{width:78px}.mzt th{white-space:normal}}
 
 details.fold{border-top:1px solid var(--rule);padding-top:10px;margin-top:22px}
 details.fold summary{cursor:pointer;color:var(--isb);font-size:14px}
@@ -1180,6 +1212,7 @@ function matchTopics(text){
 }
 function test(q){
   const fresh=Object.keys(q).length>0;
+  if(fresh) mszFromQ(q);
   const v=fresh?{t:q.t||"",d:q.d||"",f:q.f||"",w:q.w||"",fee:q.fee||"",lv:q.lv||"",topic:q.topic||""}:(TP||{...EXAMPLE,ex:1});
   TP=v;
   const o=(l,val)=>l.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("");
@@ -1214,97 +1247,186 @@ function test(q){
   let tm; const go=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!$("tt"))return;TP=read();$("tex").textContent="";testResult(TP);},180);};
   $("tt").oninput=$("td").oninput=()=>{fillTopics();go();};
   ["tfm","tlv","tw","tfee","ttop"].forEach(id=>{$(id).oninput=go;$(id).onchange=go;});
-  $("tlink").onclick=e=>{e.preventDefault();const u=location.href.split("#")[0]+"#/test?"+new URLSearchParams(read());
+  $("tlink").onclick=e=>{e.preventDefault();const u=location.href.split("#")[0]+"#/test?"+new URLSearchParams({...read(),...mszQS()});
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{e.target.textContent="Link copied";}).catch(()=>{history.replaceState(null,"",u);e.target.textContent="The link is in the address bar";});};
   testResult(read());
 }
 /* ---------- market sizing for a programme idea: TAM, SAM, SOM ----------
    TAM: what the Indian open-enrolment market spends a year on the idea's topic. Every programme on
         sale at the Indian schools and platforms (ISB included) whose main topic is the idea's topic;
-        when fewer than MSZ_MIN programmes sit there, the whole sub-theme. Per programme:
-        runs a year x participants per run x published fee.
+        when fewer than MSZ_MIN programmes sit there, the whole sub-theme. The user can switch between
+        the two. Per programme: runs a year x participants per run x published fee.
    SAM: the part of TAM the idea competes for: the same programme type, at a fee between half and twice
         the idea's fee (all fees when the idea has none).
    SOM: what ISB could take: the runs a year it plans x seats x expected fill x the idea's fee. It is
         capacity only, by decision of the Product & Content Strategy team (8 Dec 2026), and it is
-        compared with SAM, not derived from it.
-   Runs a year come from the dates schools publish: the runs starting in the next 12 months. A
-   programme with no published date counts as one run in the base case and none in the low case.
+        compared with SAM, not derived from it. When it is bigger than SAM the page says so, and says how
+        often each programme in the SAM would have to run for the segment to train as many people.
+   Runs a year: published dates rarely go past a programme's next intake (across the Indian schools a
+        handful show a second date in the next 12 months, none a third), so they undercount. The low end
+        of every range counts only the runs published to start in the next 12 months. The high end gives
+        each programme the runs a year set for its programme type (or its published runs, where more):
+        set by the team in RUNS below, else typed on the page, else 1.
    Participants per run are not published by any school. They are ISB's average cohort sizes by
-   programme type, supplied by the team in COHORT below; until then the page asks for them, and a
-   figure typed there is kept in this browser only. Self-paced courses have no cohort, so they are
-   counted but not sized. Fees are as published; programmes with no fee are counted and left out of
-   the rupee figures. Likely discontinued programmes are left out. */
+   programme type, supplied by the team in COHORT below; until then the page asks for them.
+   What is typed on the page is kept in this browser only; a copied link carries it. Self-paced courses
+   have no cohort and programmes with no format published have no type, so both are counted but not
+   sized. Fees are as published; programmes with no fee are counted and left out of the rupee figures.
+   Likely discontinued programmes are left out. */
 const COHORT={};   // ISB average participants per run, by programme type, e.g. {"TFP campus":35}; set by the team
-const MSZ_MIN=5;
-const MSZ_KEY="isbmi.cohort";
-const mszLoad=()=>{try{return JSON.parse(localStorage.getItem(MSZ_KEY)||"{}");}catch(e){return {};}};
-const mszSave=o=>{try{localStorage.setItem(MSZ_KEY,JSON.stringify(o));}catch(e){}};
-let MSZ={cohort:null,runs:"1",seats:"",fill:""};
+const RUNS={};     // runs a year of one programme, by programme type, e.g. {"TFP campus":2}; set by the team
+const MSZ_MIN=5, MSZ_KEY="isbmi.cohort", MSZ_RKEY="isbmi.runs";
+const mszLoad=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}};
+const mszSave=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}};
+// cohort and rpy (runs a year of one programme) are by programme type; runs, seats and fill are ISB's plan;
+// scope is "topic" or "sub" when chosen for the topic scopeT, else automatic
+let MSZ={cohort:null,rpy:null,runs:"1",seats:"",fill:"",scope:"",scopeT:""};
+const mszInit=()=>{if(!MSZ.cohort) MSZ.cohort={...mszLoad(MSZ_KEY),...COHORT}; if(!MSZ.rpy) MSZ.rpy={...mszLoad(MSZ_RKEY),...RUNS};};
+const mszOk=p=>!p.gone&&(SC[p.sc].g==="India"||SC[p.sc].g==="ISB"||SC[p.sc].g==="Platform");
+const mszSized=k=>k!=="Self-paced"&&k!=="Not published";
+const mszRpy=k=>+MSZ.rpy[k]>0?+MSZ.rpy[k]:1;
 function mszRuns(p){
-  const to=addM(W?W.today:new Date().toISOString().slice(0,10),12), from=W?W.today:new Date().toISOString().slice(0,10);
-  return runsOf(p).filter(r=>r[0]&&(r[0].length===7?r[0]+"-01":r[0])>=from&&(r[0].length===7?r[0]+"-01":r[0])<=to).length;
-}
-function mszScope(t){
-  const ok=p=>!p.gone&&(SC[p.sc].g==="India"||SC[p.sc].g==="ISB"||SC[p.sc].g==="Platform");
-  let L=D.progs.filter(p=>ok(p)&&p.t===t.id), wide=false;
-  if(L.length<MSZ_MIN){L=D.progs.filter(p=>ok(p)&&T[p.t].st===t.st);wide=true;}
-  return {L,wide};
+  const from=W?W.today:new Date().toISOString().slice(0,10), to=addM(from,12), d=s=>s.length===7?s+"-01":s;
+  return runsOf(p).filter(r=>r[0]&&d(r[0])>=from&&d(r[0])<=to).length;
 }
 const crore=v=>v==null?"—":v===0?"₹0":v>=1e7?"₹"+(v/1e7).toFixed(v>=1e8?0:1)+" Cr":lakh(v);
-function mszSum(L,cohort){
-  const out={n:L.length,sp:0,nofee:0,noco:new Set(),runsLo:0,runsBase:0,parLo:0,parBase:0,inrLo:0,inrBase:0,dated:0};
+const mszN=n=>Math.round(n).toLocaleString("en-IN");
+function mszCtx(v,t,me){
+  const fee=parseFloat(v.fee)>0?parseFloat(v.fee)*1e5:null, ty=me.ty;
+  const top=D.progs.filter(p=>mszOk(p)&&p.t===t.id), sub=D.progs.filter(p=>mszOk(p)&&T[p.t].st===t.st);
+  const pick=MSZ.scopeT===t.id?MSZ.scope:"", wide=pick==="sub"||(pick!=="topic"&&top.length<MSZ_MIN);
+  const L=wide?sub:top, S=L.filter(p=>p.ty===ty&&(!fee||(p.inr&&p.inr>=fee/2&&p.inr<=fee*2)));
+  const has=new Set([...L.map(p=>p.ty),ty]), types=D.types.filter(k=>has.has(k)&&mszSized(k));
+  return {t,ty,fee,L,S,types,wide,auto:wide&&!pick,nTop:top.length,nSub:sub.length};
+}
+function mszSum(L){
+  const co=MSZ.cohort, out={n:L.length,sp:0,nt:0,nofee:0,runsLo:0,runsHi:0,parLo:0,parHi:0,inrLo:0,inrHi:0,dated:0};
   for(const p of L){
     if(p.ty==="Self-paced"){out.sp++;continue;}
-    const r=mszRuns(p), lo=r, base=Math.max(r,1); if(r) out.dated++;
-    out.runsLo+=lo; out.runsBase+=base;
-    const c=cohort[p.ty]; if(!c){out.noco.add(p.ty);continue;}
-    out.parLo+=lo*c; out.parBase+=base*c;
+    if(p.ty==="Not published"){out.nt++;continue;}
+    const lo=mszRuns(p), hi=Math.max(lo,mszRpy(p.ty)); if(lo) out.dated++;
+    out.runsLo+=lo; out.runsHi+=hi;
+    const c=+co[p.ty]; if(!c) continue;
+    out.parLo+=lo*c; out.parHi+=hi*c;
     if(!p.inr){out.nofee++;continue;}
-    out.inrLo+=lo*c*p.inr; out.inrBase+=base*c*p.inr;
+    out.inrLo+=lo*c*p.inr; out.inrHi+=hi*c*p.inr;
   }
   return out;
 }
-function mszHTML(v,t,me){
-  const saved=mszLoad(); if(!MSZ.cohort) MSZ.cohort={...saved,...COHORT};
-  const cohort=MSZ.cohort, fee=parseFloat(v.fee)>0?parseFloat(v.fee)*1e5:null, ty=me.ty;
-  const {L,wide}=mszScope(t);
-  const S=L.filter(p=>p.ty===ty&&(!fee||(p.inr&&p.inr>=fee/2&&p.inr<=fee*2)));
-  const a=mszSum(L,cohort), s=mszSum(S,cohort);
-  const types=[...new Set([...L.map(p=>p.ty),ty])].filter(k=>k!=="Self-paced"&&k!=="Not published");
-  const need=types.filter(k=>!cohort[k]);
-  const seats=MSZ.seats||cohort[ty]||"", runs=+MSZ.runs||0, fill=(+MSZ.fill||0)/100;
-  const som=fee&&seats&&runs?runs*(+seats)*fill*fee:null, somP=seats&&runs?Math.round(runs*(+seats)*fill):null;
-  const where=wide?`the ${esc(t.st)} sub-theme (fewer than ${MSZ_MIN} programmes on the topic itself)`:`the topic ${esc(t.n)}`;
-  const rng=(lo,base,f)=>lo===base?f(base):`${f(lo)} to ${f(base)}`;
-  const sized=x=>x.inrBase>0;
+function mszPlan(c){
+  const seats=+MSZ.seats||+MSZ.cohort[c.ty]||0, runs=+MSZ.runs||0, fill=Math.min(+MSZ.fill||0,100)/100;
+  const par=seats&&runs&&fill?runs*seats*fill:0;
+  return {seats,runs,fill,par,inr:par&&c.fee?par*c.fee:0};
+}
+// how many runs a year each programme in the SAM would need for the segment to train as many people as ISB plans to
+function mszNeed(S,par){
+  const P=S.filter(p=>mszSized(p.ty)&&+MSZ.cohort[p.ty]).map(p=>[mszRuns(p),+MSZ.cohort[p.ty]]);
+  if(!P.length||!par) return null;
+  for(let n=1;n<=52;n++) if(P.reduce((s,[r,c])=>s+Math.max(r,n)*c,0)>=par) return {n,k:P.length};
+  return {n:Infinity,k:P.length};
+}
+function mszPanel(c){
+  const co=MSZ.cohort, IN=D.progs.filter(mszOk);
+  const here=k=>{const a=c.L.filter(p=>p.ty===k), d=a.filter(p=>mszRuns(p)>0).length;
+    return a.length?`${plural(a.length,"programme")} here; ${d?`${d} publish${d===1?"es":""} a date in the next 12 months`:"none publishes a date"}`:"none here: your idea's type";};
+  const ev=c.types.map(k=>{const a=IN.filter(p=>p.ty===k);return `${a.filter(p=>mszRuns(p)>1).length} of ${a.length} ${esc(TYL[k][1])}`;});
+  const team=(o,k)=>o[k]?` title="ISB figure supplied by the team"`:"";
+  const num=(attrs,val,lab,ph)=>`<input type="number" inputmode="numeric" ${attrs} value="${esc(val)}" placeholder="${ph||"enter"}" aria-label="${esc(lab)}">`;
+  const sc=(id,on,lab,n)=>`<button type="button" class="${on?"on":""}" data-msc="${id}" aria-pressed="${on}">${lab} <span class="meta">${n}</span></button>`;
+  return `<div class="mzin">
+    <div class="mzc"><div class="mzh" role="heading" aria-level="3"><b>1</b>The market today <span>sets TAM and SAM</span></div>
+      <div class="mzsc"><span>Count the programmes in</span><div class="tabs">${sc("topic",!c.wide,"this topic",c.nTop)}${sc("sub",c.wide,"its sub-theme, "+esc(c.t.st),c.nSub)}</div>
+        ${c.auto?`<span class="meta">the sub-theme, because fewer than ${MSZ_MIN} programmes sit in the topic</span>`:""}</div>
+      <table class="mzt"><thead><tr><th>Programme type</th><th>Participants per run<span>ISB's average cohort</span></th><th>Runs a year<span>of each programme</span></th></tr></thead><tbody>
+      ${c.types.map(k=>`<tr><td><b>${esc(TYL[k][1])}</b><div class="meta">${here(k)}</div></td>
+        <td><span${team(COHORT,k)}>${num(`min="1" step="1" data-co="${esc(k)}"`,co[k]||"",TYL[k][1]+": participants per run")}</span></td>
+        <td><span${team(RUNS,k)}>${num(`min="1" max="52" step="1" data-rp="${esc(k)}"`,MSZ.rpy[k]||1,TYL[k][1]+": runs a year of each programme","1")}</span></td></tr>`).join("")}
+      </tbody></table>
+      <p class="meta" style="margin:0">Published dates rarely go past the next intake: across the Indian schools only ${andList(ev)} programmes show more than one date in the next 12 months. So set runs a year from what you know of how often these programmes run. Each range below runs from published dates only (low) to your runs a year (high).</p>
+    </div>
+    <div class="mzc"><div class="mzh" role="heading" aria-level="3"><b>2</b>ISB's plan <span>sets SOM</span></div>
+      <div class="mzp">
+        <label>Runs a year${num(`min="0" step="1" id="mzr"`,MSZ.runs,"ISB runs a year")}</label>
+        <label>Seats per run${num(`min="1" step="1" id="mzs"`,MSZ.seats||co[c.ty]||"","Seats per run",co[c.ty]||"")}</label>
+        <label>Expected fill<span class="u">${num(`min="1" max="100" step="5" id="mzf"`,MSZ.fill,"Expected fill, per cent")}<i>%</i></span></label>
+        <div class="mzfee">Fee<b>${c.fee?lakh(c.fee):"not set"}</b></div>
+      </div>
+      <p class="mzeq" id="mzeq"></p>
+    </div></div>
+    <div id="mszo" aria-live="polite"></div>`;
+}
+function mszEq(c,P){
+  if(!P.par) return `Enter ${andList([!P.runs&&"runs a year",!P.seats&&"seats per run",!P.fill&&"expected fill"].filter(Boolean))} to size the SOM.`;
+  return `${plural(P.runs,"run")} × ${plural(P.seats,"seat")} × ${Math.round(P.fill*100)}% fill = <b>${mszN(P.par)} participants a year</b>${P.inr?`; at ${lakh(c.fee)} each, <b>${crore(P.inr)}</b> a year`:`. Set a fee in the form to see it in rupees.`}`;
+}
+function mszOut(c,P){
+  const a=mszSum(c.L), s=mszSum(c.S), need=c.types.filter(k=>!(+MSZ.cohort[k]>0));
+  const where=c.wide?`the ${esc(c.t.st)} sub-theme`:`the topic ${esc(c.t.n)}`;
+  const rng=(lo,hi,f)=>lo===hi?f(hi):`${f(lo)} to ${f(hi)}`;
+  const overP=P.par&&s.parHi&&P.par>s.parHi, overR=P.inr&&s.inrHi&&P.inr>s.inrHi;
+  const overT=(P.par&&a.parHi&&P.par>a.parHi)||(P.inr&&a.inrHi&&P.inr>a.inrHi);
   const row=(lab,x,def)=>`<tr><td><b>${lab}</b><div class="meta">${def}</div></td><td class="n">${x.n}</td>
-    <td class="n">${rng(x.runsLo,x.runsBase,n=>n)}</td><td class="n">${x.parBase?rng(x.parLo,x.parBase,n=>Math.round(n).toLocaleString("en-IN")):"—"}</td>
-    <td class="n"><b>${sized(x)?rng(x.inrLo,x.inrBase,crore):"—"}</b></td></tr>`;
-  return `<header><h2>Market size</h2><span class="meta">Indian schools and platforms, ISB included · a year from today</span></header>
-    ${need.length?`<p class="explain"><b>Participants per run are needed.</b> No school publishes cohort sizes, so the sizing uses ISB's own average cohort for each programme type. The team has not supplied ${need.length===types.length?"them":"all of them"} yet; enter them below to see the market in rupees. What you type is kept in this browser only.</p>`:""}
-    <div class="tools" style="gap:8px 16px;margin:10px 0 4px">${types.map(k=>`<label class="meta">${esc(TYL[k][1])}, participants per run <input type="number" min="1" step="1" data-co="${esc(k)}" value="${esc(cohort[k]||"")}" style="width:80px"${COHORT[k]?` title="ISB average supplied by the team"`:""}></label>`).join("")}</div>
+    <td class="n">${rng(x.runsLo,x.runsHi,mszN)}</td><td class="n">${x.parHi?rng(x.parLo,x.parHi,mszN):"—"}</td>
+    <td class="n"><b>${x.inrHi>0?rng(x.inrLo,x.inrHi,crore):"—"}</b></td></tr>`;
+  let chk="";
+  if(overP||overR){
+    const nd=overP&&mszNeed(c.S,P.par), one=nd&&nd.k===1;
+    chk=`<div class="explain mzwarn"><b>ISB's plan is bigger than the SAM${overT?", and bigger than the whole TAM":""}.</b>
+      At your assumptions it trains ${mszN(P.par)} people a year and the SAM ${mszN(s.parHi)} (TAM ${mszN(a.parHi)})${P.inr&&s.inrHi?`; it earns ${crore(P.inr)} and the SAM spends ${crore(s.inrHi)} (TAM ${crore(a.inrHi)})`:""}.
+      ${!overP?" It trains fewer people than the SAM but is priced above most of it.":
+        nd&&nd.n===Infinity?" Even weekly runs of every programme in the SAM would not train that many.":
+        nd?` For the SAM to train ${mszN(P.par)}, ${one?"its one programme":`each of its ${nd.k} programmes`} would have to run ${plural(nd.n,"time")} a year. Raise runs a year above only if you know ${one?"it does":"they do"}. If not, the plan has more runs or seats than this segment fills today, and the case for it rests on ISB growing the segment.`:""}</div>`;
+  }else if(P.par&&s.parHi){
+    chk=`<p class="explain">At your assumptions ISB's plan is <b>${Math.round(100*P.par/s.parHi)}%</b> of the SAM's participants${P.inr&&s.inrHi?` and <b>${Math.round(100*P.inr/s.inrHi)}%</b> of its spend`:""}${P.inr&&a.inrHi?`, and ${Math.round(100*P.inr/a.inrHi)}% of the TAM's spend`:""}.</p>`;
+  }else if(P.par&&!s.n){
+    chk=`<p class="explain${overT?" mzwarn":""}">No ${esc(TYL[c.ty][2])} programme${c.fee?" at this price":""} is on sale in ${where}, so the SAM is empty and the plan has nothing to be checked against.${a.parHi?` It trains ${mszN(P.par)} people a year; the whole TAM trains ${mszN(a.parHi)}.`:""}${P.inr&&a.inrHi?` It earns ${crore(P.inr)} a year; the whole TAM spends ${crore(a.inrHi)}.`:""}</p>`;
+  }
+  return `${need.length?`<p class="explain"><b>Enter participants per run for ${andList(need.map(k=>esc(TYL[k][1])))}</b> to see the market in rupees. No school publishes cohort sizes, so the sizing uses ISB's own average cohort for each programme type.</p>`:""}
     <div class="stw"><table class="st"><thead><tr><th>Measure</th><th class="n">Programmes</th><th class="n">Runs a year</th><th class="n">Participants a year</th><th class="n">₹ a year</th></tr></thead><tbody>
       ${row("TAM",a,`every programme on sale in ${where}`)}
-      ${row("SAM",s,`the ${esc(TYL[ty][2])} programmes among them${fee?`, priced ${lakh(fee/2)} to ${lakh(fee*2)}`:" (set a fee to narrow by price)"}`)}
-      <tr><td><b>SOM</b><div class="meta">ISB's capacity: runs a year × seats × expected fill × your fee</div></td><td class="n">—</td><td class="n">${runs||"—"}</td><td class="n">${somP??"—"}</td><td class="n"><b>${som?crore(som):"—"}</b></td></tr>
+      ${row("SAM",s,`the ${esc(TYL[c.ty][2])} programmes among them${c.fee?`, priced ${lakh(c.fee/2)} to ${lakh(c.fee*2)}`:" (set a fee to narrow by price)"}`)}
+      <tr class="${overP||overR?"over":""}"><td><b>SOM</b><div class="meta">ISB's plan: runs a year × seats × expected fill × your fee</div></td><td class="n">—</td><td class="n">${P.runs||"—"}</td><td class="n">${P.par?mszN(P.par):"—"}</td><td class="n"><b>${P.inr?crore(P.inr):"—"}</b></td></tr>
     </tbody></table></div>
-    <div class="tools" style="gap:8px 16px;margin-top:10px">
-      <label class="meta">ISB runs a year <input type="number" min="0" step="1" id="mzr" value="${esc(MSZ.runs)}" style="width:70px"></label>
-      <label class="meta">Seats per run <input type="number" min="1" step="1" id="mzs" value="${esc(seats)}" placeholder="cohort" style="width:80px"></label>
-      <label class="meta">Expected fill, % <input type="number" min="1" max="100" step="5" id="mzf" value="${esc(MSZ.fill)}" placeholder="enter" style="width:70px"></label></div>
-    <p class="read" style="margin-top:12px">${sized(s)&&som?`At these inputs ISB would take <b>${Math.round(100*som/s.inrBase)}%</b> of the SAM in the base case${som>s.inrBase?". That is more than the whole SAM, so the plan outruns what this segment spends today":""}.`:""}
-      ${a.n?`${plural(a.n,"programme")} on sale in ${where}; ${a.dated} publish a run in the next 12 months. The range runs from published runs only (low) to one run for every programme that publishes no date (base).`:"No programme is on sale here at the Indian schools."}
+    ${chk}
+    <p class="read meta" style="margin-top:12px">${a.n?`${plural(a.n,"programme")} on sale in ${where}; ${a.dated} publish${a.dated===1?"es":""} a run in the next 12 months.`:"No programme is on sale here at the Indian schools."}
       ${a.sp?` ${plural(a.sp,"self-paced course")} ${a.sp===1?"is":"are"} counted but not sized: they have no cohort.`:""}
-      ${a.nofee?` ${plural(a.nofee,"programme")} publish${a.nofee===1?"es":""} no fee and ${a.nofee===1?"is":"are"} left out of the rupee figures.`:""}</p>
-    <p class="meta">Fees are list prices before tax and discounts, so rupee figures are an upper bound on spend. Cohort sizes are ISB's averages, applied to every school; other schools' cohorts may differ. SOM is ISB's planned capacity, not a forecast of demand.</p>`;
+      ${a.nt?` ${plural(a.nt,"programme")} publish${a.nt===1?"es":""} no format and ${a.nt===1?"is":"are"} counted but not sized.`:""}
+      ${a.nofee?` ${plural(a.nofee,"programme")} publish${a.nofee===1?"es":""} no fee and ${a.nofee===1?"is":"are"} left out of the rupee figures.`:""}
+      Fees are list prices before tax and discounts, so rupee figures are an upper bound on spend. Cohort sizes are ISB's averages, applied to every school; other schools' cohorts may differ. SOM is ISB's planned capacity, not a forecast of demand. Figures you type are kept in this browser; a copied link carries them.</p>`;
 }
 function drawSizing(v,t,me){
-  const box=$("msz"); if(!box) return; box.innerHTML=mszHTML(v,t,me);
-  box.querySelectorAll("[data-co]").forEach(i=>i.onchange=()=>{const k=i.dataset.co,val=parseInt(i.value,10);
-    if(val>0) MSZ.cohort[k]=val; else delete MSZ.cohort[k];
-    const s=mszLoad(); if(val>0&&!COHORT[k]) s[k]=val; else delete s[k]; mszSave(s); drawSizing(v,t,me);});
-  [["mzr","runs"],["mzs","seats"],["mzf","fill"]].forEach(([id,k])=>{$(id).onchange=()=>{MSZ[k]=$(id).value;drawSizing(v,t,me);};});
+  const box=$("msz"); if(!box) return; mszInit();
+  const c=mszCtx(v,t,me);
+  box.innerHTML=`<header><h2>Market size</h2><span class="meta">Indian schools and platforms, ISB included · a year from today</span></header>`+mszPanel(c);
+  // typing updates the figures only, so the field being typed in keeps its focus
+  const out=()=>{const P=mszPlan(c); $("mzeq").innerHTML=mszEq(c,P); $("mszo").innerHTML=mszOut(c,P);
+    box.querySelectorAll("[data-co]").forEach(i=>i.classList.toggle("need",!(+MSZ.cohort[i.dataset.co]>0)));
+    $("mzs").classList.toggle("need",!P.seats); $("mzf").classList.toggle("need",!P.fill); $("mzr").classList.toggle("need",!P.runs);};
+  const keep=(key,team,k,val)=>{const s=mszLoad(key); if(val>0&&!team[k]) s[k]=val; else delete s[k]; mszSave(key,s);};
+  box.querySelectorAll("[data-co]").forEach(i=>i.oninput=()=>{const k=i.dataset.co,val=parseInt(i.value,10);
+    if(val>0) MSZ.cohort[k]=val; else delete MSZ.cohort[k]; keep(MSZ_KEY,COHORT,k,val);
+    if(k===c.ty&&!MSZ.seats){$("mzs").value=val>0?val:"";$("mzs").placeholder=val>0?val:"enter";}
+    out();});
+  box.querySelectorAll("[data-rp]").forEach(i=>i.oninput=()=>{const k=i.dataset.rp,val=Math.min(parseInt(i.value,10),52);
+    if(val>0) MSZ.rpy[k]=val; else delete MSZ.rpy[k]; keep(MSZ_RKEY,RUNS,k,val); out();});
+  [["mzr","runs"],["mzs","seats"],["mzf","fill"]].forEach(([id,k])=>{$(id).oninput=()=>{MSZ[k]=$(id).value;out();};});
+  box.querySelectorAll("[data-msc]").forEach(b=>b.onclick=()=>{MSZ.scope=b.dataset.msc;MSZ.scopeT=t.id;drawSizing(v,t,me);});
+  out();
+}
+// the sizing inputs, for a copied link, and back from one
+function mszQS(){
+  mszInit(); const o={};
+  if(MSZ.runs) o.sr=MSZ.runs; if(MSZ.seats) o.ss=MSZ.seats; if(MSZ.fill) o.sf=MSZ.fill; if(MSZ.scope) o.sk=MSZ.scope;
+  const a=[...new Set([...Object.keys(MSZ.cohort),...Object.keys(MSZ.rpy)])].filter(k=>TYL[k]).map(k=>`${k}:${MSZ.cohort[k]||""}:${MSZ.rpy[k]||""}`);
+  if(a.length) o.sa=a.join("|");
+  return o;
+}
+function mszFromQ(q){
+  if(!["sr","ss","sf","sk","sa"].some(k=>k in q)) return;
+  mszInit(); MSZ.runs=q.sr||"1"; MSZ.seats=q.ss||""; MSZ.fill=q.sf||"";
+  MSZ.scope=q.sk==="topic"||q.sk==="sub"?q.sk:""; MSZ.scopeT=MSZ.scope?q.topic||"":"";
+  (q.sa||"").split("|").forEach(x=>{const [k,c,r]=x.split(":"); if(!TYL[k]) return;
+    if(+c>0) MSZ.cohort[k]=+c; if(+r>0) MSZ.rpy[k]=Math.min(+r,52);});
 }
 
 function testResult(v){
