@@ -68,6 +68,9 @@ nav.main{order:3;flex-basis:100%;display:flex;gap:2px;flex-wrap:wrap;margin-top:
 nav.main a{text-decoration:none;font-size:15px;font-weight:500;color:#fff;padding:10px 11px 9px;border-bottom:4px solid transparent;transition:background .12s}
 nav.main a:hover{background:rgba(255,255,255,.12)}
 nav.main a.on{border-bottom-color:var(--teal);background:rgba(255,255,255,.08)}
+/* a tab whose page is still being checked: a small yellow label under its name */
+nav.main a.rvt{display:flex;flex-direction:column;align-items:center;padding-bottom:5px}
+nav.main .rv{margin-top:2px;padding:0 5px;border-radius:3px;background:var(--yellow);color:var(--state);font-size:10px;font-weight:600;line-height:14px;white-space:nowrap}
 body.home .find{visibility:hidden}
 .find{margin-left:auto;position:relative;flex:1 1 200px;max-width:320px;min-width:160px;color:var(--ink)}
 .find input{width:100%;border:0;background:#fff;padding:8px 12px;font-size:14px}
@@ -491,7 +494,7 @@ dialog.repd::backdrop{background:rgba(20,20,30,.35)}
     <a class="brand" href="#/" aria-label="ISB Executive Education, market intelligence"><img src="brand/logo-white.webp" alt="ISB Executive Education" width="640" height="146"><span>Market intelligence</span></a>
     <nav class="main" id="nav">
       <a href="#/">Search</a><a href="#/schools/india">Indian schools</a><a href="#/schools/global">Global schools</a>
-      <a href="#/types">Programme types</a><a href="#/opportunities">Opportunities</a><a href="#/launches">New launches</a><a href="#/test">Test an idea</a><a href="#/changes">What changed</a>
+      <a href="#/types">Programme types</a><a href="#/opportunities" class="rvt">Opportunities <span class="rv">Under review</span></a><a href="#/launches">New launches</a><a href="#/test" class="rvt">Test an idea <span class="rv">Under review</span></a><a href="#/changes" class="rvt">What changed <span class="rv">Under review</span></a>
     </nav>
     <div class="find" role="search">
       <input type="search" id="find" placeholder="Find a topic, programme or school" aria-label="Find" autocomplete="off">
