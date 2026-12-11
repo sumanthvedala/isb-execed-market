@@ -3,7 +3,7 @@
  "rows": 1590,
  "errors": 30,
  "checks": 647,
- "info": 337,
+ "info": 336,
  "by_check": {
   "FEE-RAW": {
    "severity": "error",
@@ -184,12 +184,6 @@
    "n": 1,
    "problem": "a school with no catalogue file",
    "fix": "add the file or remove the school"
-  },
-  "SITE-ASOF": {
-   "severity": "info",
-   "n": 1,
-   "problem": "published data not built today",
-   "fix": "run the build"
   }
  },
  "by_school": {
@@ -289,11 +283,6 @@
    "info": 1
   },
   "timespro": {
-   "error": 0,
-   "check": 0,
-   "info": 1
-  },
-  "-": {
    "error": 0,
    "check": 0,
    "info": 1
