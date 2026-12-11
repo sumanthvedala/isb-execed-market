@@ -25,8 +25,8 @@ How you work
 - The team's decisions stand: do not edit or delete rows in `data/renames.csv`,
   `data/duplicates.csv`, `data/fee_exclusions.csv` or `data/overrides.csv` that someone else
   wrote; add a row with the reason when you need a new decision.
-- When the rules do not answer a question (for example whether a live online programme with a
-  three-day campus immersion is Blended), change nothing and list it under "Needs a decision".
+- When the rules do not answer a question, change nothing and list it under "Needs a decision".
+  (A live online programme with a campus immersion is Blended: settled 11 Dec 2026.)
 
 Where you work
 

@@ -47,9 +47,10 @@ GONE = re.compile(r'no longer (?:being )?(?:offered|available|accepting)|(?:has 
                   r'\b404\b.{0,40}not found|this (?:course|programme|program) (?:has been|is) (?:retired|withdrawn)', re.I)
 # wording that points away from the format we hold; read only in sentences (6+ words), not menus
 CUE = {'Self-paced Online': re.compile(r'\blive (?:online )?(?:sessions?|classes|lectures)\b|\bcohort starts?\b', re.I),
-       'Live Online': re.compile(r'\bon[- ]campus (?:module|immersion|visit|component)|\bcampus (?:module|immersion|visit)\b|'
-                                 r'\blive online \+ campus', re.I),
-       'Online': re.compile(r'\bcampus (?:module|immersion|visit)\b|\blive online \+ campus', re.I),
+       'Live Online': re.compile(r'\b(?:on|in)[- ]campus (?:module|immersion|visit|component)|\bcampus (?:module|immersion|visit)\b|'
+                                 r'\blive online \+ campus|\bresidential (?:module|week)', re.I),
+       'Online': re.compile(r'\b(?:on|in)[- ]campus (?:module|immersion|visit|component)|\bcampus (?:module|immersion|visit)\b|'
+                            r'\blive online \+ campus|\bresidential (?:module|week)', re.I),
        'Campus': re.compile(r'\b(?:delivered|conducted|held|taught) (?:entirely |fully )?(?:live )?online\b|'
                             r'\bonline (?:mode|programme|program) only\b', re.I)}
 FIELDS = ['school_slug', 'programme_name', 'field', 'finding', 'detail', 'code', 'link', 'final_url', 'title',
@@ -152,7 +153,8 @@ def check_row(r):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    argv = sys.argv[1:]
+    args = [a for i, a in enumerate(argv) if not a.startswith('--') and not (i and argv[i - 1] == '--workers')]
     workers = int(next((sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--workers'), 6))
     rows = []
     for f in sorted(glob.glob(str(R / 'data/catalogues/*.csv'))):
