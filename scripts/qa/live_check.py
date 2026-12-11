@@ -39,7 +39,7 @@ sys.path.insert(0, str(R / 'scripts' / 'qa'))
 from linkkind import kind                                     # noqa: E402
 from dates import runs, _iso_end                              # noqa: E402
 from fetch import get, text, hidden_text                       # noqa: E402
-from parse import page_fees, same_amount, page_starts, name_score, ISO  # noqa: E402
+from parse import page_fees, same_amount, page_starts, name_score, ISO, is_cxo  # noqa: E402
 
 GONE = re.compile(r'no longer (?:being )?(?:offered|available|accepting)|(?:has been|is) discontinued|'
                   r'not (?:currently )?(?:being )?offered|programme (?:is )?closed|program (?:is )?closed|'
@@ -131,7 +131,7 @@ def check_row(r):
                 add(field, 'START', f'we hold {", ".join(held_future[:3])}; the page shows {starts_s}', m, u, fees_s, starts_s)
             elif not held_future and not gone:
                 add(field, 'START-NEW', f'no future run on record; the page shows {starts_s}', m, u, fees_s, starts_s)
-        cue = CUE.get(r['format'])
+        cue = None if is_cxo(r) and r['format'] in ('Live Online', 'Online') else CUE.get(r['format'])
         hit = next((ln for ln in txt[:20000].split('\n') if cue and len(ln.split()) >= 6 and cue.search(ln)), '')
         if hit:
             add(field, 'FORMAT', f'held as {r["format"]}; page says "{hit.strip()[:200]}"', m, u, fees_s, starts_s)

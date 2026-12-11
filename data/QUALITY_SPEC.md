@@ -102,7 +102,8 @@ Work `outputs/qa_live.csv` in its order (everything but OK).
   with why the lead was wrong).
 - FORMAT: a hint. Read the page and apply the format rules. A live online or cohort online
   programme whose page includes a campus immersion, campus module or residential week is Blended
-  (rule of 11 Dec 2026); an optional visit or a convocation alone does not count. Note the
+  (rule of 11 Dec 2026); an optional visit or a convocation alone does not count. CXO programmes
+  keep their online format: set `campus_immersion` to Yes instead. Note the
   page's words in `source_note` and log the change as `format` in `data/recheck_log.csv`.
 - BLOCKED, THIN: the site refuses scripted reads or draws the page by script (execed.isb.edu,
   Wharton, Kellogg answer 403; INSEAD and IMD rate-limit). Read them with WebFetch, through

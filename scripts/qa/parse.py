@@ -80,6 +80,15 @@ def page_starts(txt, horizon_days=800):
     return sorted(out)
 
 
+# a CXO programme, as scripts/build_data.py decides it: named for a C-suite role or filed under C-suite
+CXO_NAME = re.compile(r'\bchief\b|\bc[- ]?suite\b|\bcxos?\b|\b(ceo|cfo|cto|cmo|chro|coo|cio)s?\b', re.I)
+CXO_CAT = re.compile(r'c[- ]?suite|\bcxo', re.I)
+
+
+def is_cxo(r):
+    return bool(CXO_NAME.search(r.get('programme_name', '')) or CXO_CAT.search(r.get('school_category') or ''))
+
+
 STOP = set('the and for of in to a an with on at by from programme program course certificate executive '
            'online batch cohort de la le les et des du en pour une un'.split())
 
