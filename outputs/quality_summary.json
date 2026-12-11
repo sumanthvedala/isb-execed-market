@@ -1,0 +1,285 @@
+{
+ "asof": "2026-12-11",
+ "rows": 1590,
+ "errors": 30,
+ "checks": 629,
+ "info": 336,
+ "by_check": {
+  "FEE-RAW": {
+   "severity": "error",
+   "n": 1,
+   "problem": "amount is not a number in the verbatim fee text",
+   "fix": "re-read the page; fee_raw is verbatim, the amount must come from it"
+  },
+  "STATUS-CONTRA": {
+   "severity": "error",
+   "n": 5,
+   "problem": "likely discontinued but a future run is on record",
+   "fix": "read the page: clear the mark if the run is real, or clear the run if the page is gone"
+  },
+  "DATE-PARSE": {
+   "severity": "error",
+   "n": 10,
+   "problem": "a date the dashboard cannot read",
+   "fix": "write dates as \"Apr 25-30, 2027\" or ISO, runs split by \";\""
+  },
+  "CLASS-FORMAT": {
+   "severity": "error",
+   "n": 2,
+   "problem": "tagged with an unknown format",
+   "fix": "fix the catalogue row"
+  },
+  "FMT-INVALID": {
+   "severity": "error",
+   "n": 2,
+   "problem": "not one of the five formats",
+   "fix": "pick the one format the page supports; note the other in source_note"
+  },
+  "LINK-KIND": {
+   "severity": "error",
+   "n": 6,
+   "problem": "name links to a news item, listing site, short or sign-in link",
+   "fix": "find the programme's own page (QUALITY_SPEC step 5)"
+  },
+  "DUR-WEEKS": {
+   "severity": "error",
+   "n": 4,
+   "problem": "weeks disagree with the duration text",
+   "fix": "set duration_weeks from duration_raw (months x 4.33)"
+  },
+  "DUP-PENDING": {
+   "severity": "check",
+   "n": 34,
+   "problem": "possible duplicate waiting for a decision",
+   "fix": "open both pages; record same or different in data/duplicates.csv with the evidence"
+  },
+  "LINK-INDEX": {
+   "severity": "check",
+   "n": 104,
+   "problem": "name links to an index or calendar page",
+   "fix": "find the programme's own page, or log a dead end in link_checks.csv"
+  },
+  "DATE-PAST": {
+   "severity": "check",
+   "n": 230,
+   "problem": "every run on record is over",
+   "fix": "read the page for the next run; blank it if none is published"
+  },
+  "FEE-LOW": {
+   "severity": "check",
+   "n": 16,
+   "problem": "under ₹5,000: a registration fee, EMI or a genuinely low price",
+   "fix": "read the page for the full programme fee"
+  },
+  "FEE-OUTLIER": {
+   "severity": "check",
+   "n": 23,
+   "problem": "over six times, or under a sixth of, the school's median for the format",
+   "fix": "read the page; check it is the full fee, not a module or an instalment"
+  },
+  "LINK-NONE": {
+   "severity": "check",
+   "n": 22,
+   "problem": "no link at all",
+   "fix": "find the programme's own page"
+  },
+  "VER-NONE": {
+   "severity": "check",
+   "n": 90,
+   "problem": "never confirmed on a live page",
+   "fix": "open the page and confirm the row"
+  },
+  "CLASS-LOW": {
+   "severity": "check",
+   "n": 17,
+   "problem": "filed with low confidence",
+   "fix": "read the programme page; if the topic is wrong add an override row with the reason"
+  },
+  "DUR-CAMPUS": {
+   "severity": "check",
+   "n": 1,
+   "problem": "over 60 days on campus",
+   "fix": "check it is days on campus, not the calendar span"
+  },
+  "FEE-PART": {
+   "severity": "check",
+   "n": 10,
+   "problem": "fee text mentions a registration fee, EMI, instalment or discount",
+   "fix": "make sure fee_amount is the full programme fee, not the part"
+  },
+  "FMT-MISSING": {
+   "severity": "check",
+   "n": 18,
+   "problem": "format not recorded",
+   "fix": "read the page and set it by the format rules in CATALOGUE_SPEC"
+  },
+  "LINK-TRACKING": {
+   "severity": "check",
+   "n": 42,
+   "problem": "link carries tracking parameters",
+   "fix": "strip them once the clean address is seen to load the same page"
+  },
+  "LAUNCH-LINK": {
+   "severity": "check",
+   "n": 10,
+   "problem": "launch links to something other than the programme page",
+   "fix": "put the programme page in url and the article in source_url"
+  },
+  "OVR-ORPHAN": {
+   "severity": "check",
+   "n": 6,
+   "problem": "a topic override that matches no programme",
+   "fix": "the programme was renamed or removed: point the override at the new name (add a row) or leave it"
+  },
+  "INDEX-STALE": {
+   "severity": "check",
+   "n": 3,
+   "problem": "a school listing not opened in 35 days",
+   "fix": "the refresh opens it in pass 0"
+  },
+  "FEE-UNFILLED": {
+   "severity": "check",
+   "n": 1,
+   "problem": "fee text has a number but no amount was filled",
+   "fix": "fill fee_amount and fee_currency from fee_raw"
+  },
+  "FMT-CAMPUS-ONLINE": {
+   "severity": "check",
+   "n": 1,
+   "problem": "campus, but the duration mentions online study",
+   "fix": "if part is online it is Blended; read the page"
+  },
+  "STATUS-NEW-GONE": {
+   "severity": "check",
+   "n": 1,
+   "problem": "marked new and likely discontinued",
+   "fix": "read the page; one of the two is wrong"
+  },
+  "CLASS-REVIEW": {
+   "severity": "info",
+   "n": 278,
+   "problem": "filed on a broad keyword, or an override the rules disagree with",
+   "fix": "read the page; confirm or override"
+  },
+  "LAUNCH-UNDATED": {
+   "severity": "info",
+   "n": 33,
+   "problem": "launch with no date",
+   "fix": "add the announcement date if one is found"
+  },
+  "LINK-SHARED": {
+   "severity": "info",
+   "n": 24,
+   "problem": "two programmes share one page",
+   "fix": "a duplicate, a specialisation, or one of them holds the wrong link"
+  },
+  "SCHOOL-NOFILE": {
+   "severity": "info",
+   "n": 1,
+   "problem": "a school with no catalogue file",
+   "fix": "add the file or remove the school"
+  }
+ },
+ "by_school": {
+  "iima": {
+   "error": 2,
+   "check": 32,
+   "info": 21
+  },
+  "iimb": {
+   "error": 7,
+   "check": 53,
+   "info": 35
+  },
+  "iimi": {
+   "error": 1,
+   "check": 22,
+   "info": 27
+  },
+  "iimk": {
+   "error": 1,
+   "check": 188,
+   "info": 23
+  },
+  "iiml": {
+   "error": 10,
+   "check": 124,
+   "info": 26
+  },
+  "hbs": {
+   "error": 4,
+   "check": 11,
+   "info": 16
+  },
+  "kellogg": {
+   "error": 1,
+   "check": 16,
+   "info": 6
+  },
+  "lbs": {
+   "error": 1,
+   "check": 11,
+   "info": 14
+  },
+  "wharton": {
+   "error": 3,
+   "check": 32,
+   "info": 32
+  },
+  "isb": {
+   "error": 0,
+   "check": 13,
+   "info": 1
+  },
+  "iimc": {
+   "error": 0,
+   "check": 44,
+   "info": 28
+  },
+  "spjain": {
+   "error": 0,
+   "check": 8,
+   "info": 9
+  },
+  "hec": {
+   "error": 0,
+   "check": 21,
+   "info": 22
+  },
+  "imd": {
+   "error": 0,
+   "check": 11,
+   "info": 28
+  },
+  "insead": {
+   "error": 0,
+   "check": 19,
+   "info": 31
+  },
+  "stanford": {
+   "error": 0,
+   "check": 9,
+   "info": 13
+  },
+  "emeritus": {
+   "error": 0,
+   "check": 13,
+   "info": 2
+  },
+  "imarticus": {
+   "error": 0,
+   "check": 1,
+   "info": 0
+  },
+  "jaro": {
+   "error": 0,
+   "check": 1,
+   "info": 1
+  },
+  "timespro": {
+   "error": 0,
+   "check": 0,
+   "info": 1
+  }
+ }
+}
