@@ -67,6 +67,7 @@ CHECKS = {
     'FMT-MISSING': 'format not recorded', 'FMT-INVALID': 'not one of the five formats',
     'FMT-ISB-SP': 'ISB programme marked self-paced', 'FMT-SP-DATED': 'self-paced but with a dated cohort start',
     'FMT-CAMPUS-ONLINE': 'campus, but the duration mentions online study',
+    'FMT-IMMERSION': 'online, but the row records a campus immersion',
     'FEE-NUM': 'fee amount is not a plain number', 'FEE-CUR': 'amount and currency do not come as a pair',
     'FEE-FX': 'currency with no exchange rate', 'FEE-SYMBOL': 'currency differs from the one in the fee text',
     'FEE-RAW': 'amount is not a number in the verbatim fee text', 'FEE-NORAW': 'amount with no verbatim fee text',
@@ -213,6 +214,9 @@ for r in rows:
             and not re.search(NO_DATE[0][0], r['next_start'], re.I):
         add('FMT-SP-DATED', 'check', r, 'format', r['next_start'], 'self-paced but has a dated cohort start',
             'a cohort with a start date and deadlines is Online, not Self-paced; read the page')
+    if fmt in ('Live Online', 'Online', 'Self-paced Online') and r['campus_immersion'] == 'Yes':
+        add('FMT-IMMERSION', 'check', r, 'format', fmt, 'online, but the row records a campus immersion',
+            'read the page: a required campus immersion makes it Blended (rule of 11 Dec 2026); an optional one does not, so set campus_immersion to No')
     if fmt == 'Campus' and re.search(r'\bweeks?\b.*\bonline\b|\bonline\b', r['duration_raw'], re.I):
         add('FMT-CAMPUS-ONLINE', 'check', r, 'format', r['duration_raw'], 'campus, but the duration text mentions online study',
             'if part is online it is Blended; read the page')
