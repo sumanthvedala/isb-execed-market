@@ -47,6 +47,9 @@ nav.main{order:3;flex-basis:100%;display:flex;gap:2px;flex-wrap:wrap;margin-top:
 nav.main a{text-decoration:none;font-size:15px;font-weight:500;color:#fff;padding:10px 11px 9px;border-bottom:4px solid transparent;transition:background .12s}
 nav.main a:hover{background:rgba(255,255,255,.12)}
 nav.main a.on{border-bottom-color:var(--teal);background:rgba(255,255,255,.08)}
+/* a tab still being checked: "Under review" in coral just under its name */
+nav.main a.rev{display:flex;flex-direction:column;align-items:center;padding-bottom:5px}
+nav.main a.rev small{font-size:11px;font-weight:600;line-height:1.2;color:var(--coral);letter-spacing:.01em}
 body.home .find{visibility:hidden}
 .find{margin-left:auto;position:relative;flex:1 1 200px;max-width:320px;min-width:160px;color:var(--ink)}
 .find input{width:100%;border:0;background:#fff;padding:8px 12px;font-size:14px}
@@ -60,7 +63,7 @@ body.home .find{visibility:hidden}
 @media (max-width:760px){header.top{position:static}.find{order:2;flex-basis:100%;max-width:none;margin-left:0}
   body.home .find{display:none}
   .brand{font-size:15px;max-width:100%;overflow:hidden;gap:12px}.brand img{height:28px}.brand span{padding-left:12px;line-height:24px}
-  nav.main{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;max-width:100%}nav.main a{font-size:14px;padding:9px 12px 8px}.find kbd{display:none}}
+  nav.main{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;max-width:100%}nav.main a{font-size:14px;padding:9px 12px 8px}nav.main a.rev{padding-bottom:4px}.find kbd{display:none}}
 
 main{padding-block:0 80px}
 h1{font:400 var(--t1)/1.02 var(--serif);letter-spacing:-.012em;color:var(--isb);margin:0 0 16px;text-wrap:balance}
@@ -469,7 +472,7 @@ dialog.repd::backdrop{background:rgba(20,20,30,.35)}
     <a class="brand" href="#/" aria-label="ISB Executive Education, market intelligence"><img src="brand/logo-white.webp" alt="ISB Executive Education" width="640" height="146"><span>Market intelligence</span></a>
     <nav class="main" id="nav">
       <a href="#/">Search</a><a href="#/schools/india">Indian schools</a><a href="#/schools/global">Global schools</a>
-      <a href="#/types">Programme types</a><a href="#/opportunities">Opportunities</a><a href="#/launches">New launches</a><a href="#/test">Test an idea</a><a href="#/changes">What changed</a>
+      <a href="#/types">Programme types</a><a href="#/opportunities">Opportunities</a><a href="#/launches">New launches</a><a href="#/test" class="rev">Test an idea<small>Under review</small></a><a href="#/changes" class="rev">What changed<small>Under review</small></a>
     </nav>
     <div class="find" role="search">
       <input type="search" id="find" placeholder="Find a topic, programme or school" aria-label="Find" autocomplete="off">
