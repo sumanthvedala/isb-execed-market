@@ -29,7 +29,7 @@ sys.path.insert(0, str(R / 'scripts'))
 from linkkind import kind, LABEL          # noqa: E402
 from dates import runs, _iso_end, NO_DATE  # noqa: E402
 from classifier import Classifier          # noqa: E402
-from qa.parse import fee_numbers           # noqa: E402
+from qa.parse import fee_numbers, is_cxo   # noqa: E402
 
 TODAY = datetime.date.today()
 ISO = TODAY.isoformat()
@@ -214,7 +214,7 @@ for r in rows:
             and not re.search(NO_DATE[0][0], r['next_start'], re.I):
         add('FMT-SP-DATED', 'check', r, 'format', r['next_start'], 'self-paced but has a dated cohort start',
             'a cohort with a start date and deadlines is Online, not Self-paced; read the page')
-    if fmt in ('Live Online', 'Online', 'Self-paced Online') and r['campus_immersion'] == 'Yes':
+    if fmt in ('Live Online', 'Online', 'Self-paced Online') and r['campus_immersion'] == 'Yes' and not is_cxo(r):
         add('FMT-IMMERSION', 'check', r, 'format', fmt, 'online, but the row records a campus immersion',
             'read the page: a required campus immersion makes it Blended (rule of 11 Dec 2026); an optional one does not, so set campus_immersion to No')
     if fmt == 'Campus' and re.search(r'\bweeks?\b.*\bonline\b|\bonline\b', r['duration_raw'], re.I):

@@ -50,8 +50,7 @@ def brochure(p):
 
 # CXO programmes: named for a C-suite role, or filed under C-suite by the
 # school, whatever the format. The school pages list these first.
-_CXO_NAME = re.compile(r'\bchief\b|\bc[- ]?suite\b|\bcxos?\b|\b(ceo|cfo|cto|cmo|chro|coo|cio)s?\b', re.I)
-_CXO_CAT = re.compile(r'c[- ]?suite|\bcxo', re.I)
+from qa.parse import CXO_NAME as _CXO_NAME, CXO_CAT as _CXO_CAT  # noqa: E402  one definition, shared with the quality check
 
 
 def cxo(p):

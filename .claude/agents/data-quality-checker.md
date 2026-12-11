@@ -26,7 +26,8 @@ How you work
   `data/duplicates.csv`, `data/fee_exclusions.csv` or `data/overrides.csv` that someone else
   wrote; add a row with the reason when you need a new decision.
 - When the rules do not answer a question, change nothing and list it under "Needs a decision".
-  (A live online programme with a campus immersion is Blended: settled 11 Dec 2026.)
+  (A live online programme with a campus immersion is Blended, except CXO programmes, which keep
+  their online format: settled 11 Dec 2026.)
 
 Where you work
 

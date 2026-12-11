@@ -551,6 +551,8 @@ const TYL={"C-suite":["C-suite (CXO) programmes","C-suite","C-suite programmes"]
   "Self-paced":["Self-paced online","Self-paced","self-paced"],"Not published":["Format not published","Not published","with no format published"]};
 const KINDS=D.types.map(k=>[k,TYL[k][0],TYL[k][1],TYL[k][2]]);
 const kindOf=p=>p.ty;
+// the format shown for a programme: a CXO programme shows as C-suite everywhere, never as its delivery format
+const fmtOf=p=>p.ty==="C-suite"?"C-suite":({"Self-paced Online":"Self-paced","Online":"Online cohort"}[p.f]||p.f);
 const kcls=k=>"k-"+k.replace(/[^A-Za-z]/g,"");
 const TYDEF=`<b>C-suite (CXO)</b>: named for a C-suite role, or filed under C-suite by the school, whatever the format; counted only here. <b>Topic-focused programmes (TFP)</b>: short programmes on one topic, two weeks or less on campus (14 days, where the school gives days) or under 12 weeks online. <b>Live online</b>: online programmes of 12 weeks or more, taught live or as a cohort. <b>On campus</b>: campus programmes of more than two weeks. <b>Self-paced</b>: enrol any time, no cohort. Medians are of published fees, converted to rupees at fixed planning rates.`;
 // where a programme's name takes you: its landing page, else its page in the
@@ -637,7 +639,7 @@ function progRow(p,opt={}){
   return `<div class="r ${p.sc==="isb"&&!opt.noSchool?"isbrow":""}" data-go="#/p/${p.i}" tabindex="0" style="${opt.compact?(opt.dates?COMPACT_D:COMPACT):""}">
     <span><div class="n">${nameLink(p)}${newTag(p.launch)}${p.new?'<span class="mark">added this month</span>':""}${roleTags(p)}${goneTag(p)}</div>
       <div class="s">${sub}</div></span>
-    <span class="c hm">${esc({"Self-paced Online":"Self-paced","Online":"Online cohort"}[p.f]||p.f)}</span><span class="c hm">${len(p)}</span>
+    <span class="c hm">${esc(fmtOf(p))}</span><span class="c hm">${len(p)}</span>
     <span class="c">${feeOf(p)?lakh(feeOf(p)):"—"}</span>${dates?`<span class="c hm">${whenCell(p)}</span>`:""}</div>`;
 }
 const progHead=(c,dates)=>c?`<div class="r hd" style="${dates?COMPACT_D:COMPACT}"><span>Programme</span><span>Format</span><span>Duration</span><span>Fee</span>${dates?"<span>Next run</span>":""}</div>`
@@ -682,7 +684,7 @@ function programme(i){
     <p class="golinks">${links(p).map(([k,u],j)=>ext(u,`${k} ↗`,j?"":"go1")).join("")||`<span class="meta">No landing page, programme page or brochure on record yet.</span>`}</p>
     ${p.inr&&med&&f.length>=3?`<p class="lead">${lakh(p.inr)}, ${p.inr>med?`${Math.round(100*(p.inr/med-1))}% above`:`${Math.round(100*(1-p.inr/med))}% below`} the typical fee of the ${f.length} most similar programmes at other ${reg==="India"?"Indian":"global"} schools.</p>`:""}`)+
     `${p.gone?`<p class="explain gone read"><b>Likely discontinued:</b> ${esc(p.gone)}. It still counts in topic and fee comparisons until a refresh confirms it, so check before quoting it.</p>`:""}
-    <dl class="facts">${row("Format",esc(p.f))}${row("Duration",esc(p.dr||(p.w?wk(p.w):"")))}${row("Fee as published",esc(p.fr))}${p.fxo?row("Fee comparisons",esc("Left out of medians and fee comparisons. "+p.fxo)):""}
+    <dl class="facts">${row("Format",esc(fmtOf(p)))}${row("Duration",esc(p.dr||(p.w?wk(p.w):"")))}${row("Fee as published",esc(p.fr))}${p.fxo?row("Fee comparisons",esc("Left out of medians and fee comparisons. "+p.fxo)):""}
       ${row("Level",esc(LV(p.lv)))}${row("Next run",p.ns?fmtRun(p.ns,p.ne)+(p.nx&&p.nx.length?`<br><span class="meta">then ${p.nx.map(r=>fmtRun(r[0],r[1])).join("; ")}</span>`:""):p.cur?`under way, to ${fmtD(p.cur[1]||p.cur[0])}`:esc(p.nd))}
       ${row("Last run",p.ls?fmtRun(p.ls,p.le):"")}${p.bt?row("Batch",`${ordinal(p.bt)} batch${p.bt>=2?" (run before; not a new launch)":""}`):""}${p.role?row("Listed as",p.role==="specialisation"?`a specialisation${p.par?" of "+esc(p.par):""}`:"one of the school's flagship programmes"):""}${row("Class pattern",esc(p.sch))}${row("Delivered with",esc(p.pt))}${row("Includes",feats.join(", "))}${row("Theme",esc(t.th))}</dl>
     ${p.aka?`<p class="explain read"><b>Listed more than once.</b> The school's catalogue or the team's sheet also has this programme as ${andList(p.aka.map(a=>`“${esc(a)}”`))}. It is shown and counted once. <span class="meta">${esc(p.dup||"")}</span></p>`:""}
@@ -1244,7 +1246,7 @@ function ptDates(L,cols){
   const runRow=x=>{const p=x.p;
     return `<div class="r ${p.sc==="isb"?"isbrow":""}" data-go="#/p/${p.i}" tabindex="0" style="${RC}"><span class="c">${fmtRun(x.a,x.b)}</span>
       <span><div class="n">${nameLink(p)}${newTag(p.launch)}${goneTag(p)}</div><div class="s">${[esc(SC[p.sc].l),p.pt?`with ${esc(p.pt)}`:"",esc(T[p.t].th),p.sch?`class pattern: ${esc(p.sch)}`:""].filter(Boolean).join(" · ")}</div></span>
-      <span class="c hm">${esc({"Self-paced Online":"Self-paced","Online":"Online cohort"}[p.f]||p.f)}</span><span class="c hm">${len(p)}</span><span class="c">${feeOf(p)?lakh(feeOf(p)):"—"}</span></div>`;};
+      <span class="c hm">${esc(fmtOf(p))}</span><span class="c hm">${len(p)}</span><span class="c">${feeOf(p)?lakh(feeOf(p)):"—"}</span></div>`;};
   const what=`${PT.sc?esc(SC[PT.sc].n):`ISB and the ${W} schools`}${PT.mo?`, starting ${fmtD(PT.mo)}`:`, ${fmtD(months[0])} to ${fmtD(months[11])}`}`;
   return `<section style="margin-top:26px"><header><h2>When ${K.many} run, month by month</h2><span class="meta">${Wc} schools · runs starting each month, as schools publish them${PT.q?` · matching “${esc(PT.q)}”`:""} · click a cell or a school for its runs</span></header>
     <p class="meta" style="max-width:780px;margin:0 0 12px">${dated} of the ${inView.length} ${K.many} at ISB and the ${W} schools publish a date for a future run${now?`, and ${now} more are under way now`:""}. The rest count under “No date”; hover over the number for when each last ran.</p>
@@ -1504,13 +1506,13 @@ function testResult(v){
   const sig=new Set(words((v.t+" "+v.d).replace(/[^\w\s]/g," ")).filter(x=>x.length>2&&!STOP.has(x)));
   const L=D.launches, recent=L?L.rows.filter(r=>words(r.n.replace(/[^\w\s]/g," ")).filter(x=>sig.has(x)).length>=2):[];
   const priceS=fee&&med?`and you would be priced ${fee>med?`${Math.round(100*(fee/med-1))}% above`:`${Math.round(100*(1-fee/med))}% below`} the typical fee of similar programmes at Indian schools`:"";
-  const fmts={}; comps.forEach(p=>fmts[p.f]=(fmts[p.f]||0)+1);
+  const fmts={}; comps.forEach(p=>fmts[fmtOf(p)]=(fmts[fmtOf(p)]||0)+1);
   out.innerHTML=`<p class="st first" style="padding-bottom:6px"><span class="say" style="display:block;font-size:clamp(22px,2.6vw,28px)">${v.t?`<b>${esc(v.t)}</b> would`:"This idea would"} enter <a href="#/topic/${t.id}">${esc(t.n)}</a>, where ${t.peers?plural(t.peers,"other school")+" already "+(t.peers===1?"sells":"sell"):"no other school sells yet"}${priceS?`, ${priceS}`:""}. ${isbSay(isbOn(t.id))}</span></p>
     <dl class="facts">
       <div><dt>Market demand</dt><dd>${demText(t)}</dd></div>
       <div><dt>Your fee</dt><dd>${fee?lakh(fee)+(fees.length?`; ${fee>med?"above":"below"} the typical ${lakh(med)} of ${fees.length} similar ${compsIN.same?TYL[me.ty][2]+" ":""}programmes at Indian schools${compsIN.same?"":" (fewer than three of the same type, so all types are compared)"}`:""):"not set"}</dd></div>
       <div><dt>Your duration</dt><dd>${w?wk(w)+(mlen?`; similar Indian programmes typically run ${wk(mlen)}`:""):"not set"}</dd></div>
-      <div><dt>How similar programmes are taught</dt><dd>${Object.entries(fmts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k.toLowerCase()}`).join(", ")||"none"}</dd></div>
+      <div><dt>How similar programmes are taught</dt><dd>${Object.entries(fmts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k==="C-suite"?k:k.toLowerCase()}`).join(", ")||"none"}</dd></div>
     </dl>
     ${strip(compsIN,fee)}
     ${fee&&fees.length?`<p class="meta">Your idea is the teal circle; grey dots are the closest programmes at Indian schools, by fee.</p>`:""}
@@ -1766,7 +1768,7 @@ function changesSchool(slug,q={}){
   const fieldCell=c=>`${nameCell(c)}<span class="c was">${wShow(c,c.b)}</span><span class="c now">${wShow(c,c.a)}</span><span class="c">${wDelta(c)}</span><span class="c hm">${wWhen(c)}</span>`;
   const body=
     sec("new","New programmes",cat("new"),["Programme","","Format and fee","When"],C4,
-      c=>`${nameCell(c)}<span class="c">${wDelta(c)}</span><span class="c">${c.p?esc([c.p.f,feeOf(c.p)?lakh(feeOf(c.p)):""].filter(Boolean).join(", ")):c.lr?esc([c.lr.f,c.lr.fee].filter(Boolean).join(", ")):""}</span><span class="c hm">${wWhen(c)}</span>`)+
+      c=>`${nameCell(c)}<span class="c">${wDelta(c)}</span><span class="c">${c.p?esc([fmtOf(c.p),feeOf(c.p)?lakh(feeOf(c.p)):""].filter(Boolean).join(", ")):c.lr?esc([c.lr.f,c.lr.fee].filter(Boolean).join(", ")):""}</span><span class="c hm">${wWhen(c)}</span>`)+
     sec("renamed","Renamed",cat("renamed"),["Programme, as now named","","Before","When"],C4,
       c=>`${nameCell(c)}<span class="c">${wDelta(c)}</span><span class="c was">${esc(c.b)}</span><span class="c hm">${wWhen(c)}</span>`)+
     sec("gone","Gone or likely discontinued",cat("gone"),["Programme","","Evidence","When"],C4,
@@ -1814,7 +1816,7 @@ function find(qs){
   const tops=D.topics.filter(t=>hit([t.n,t.st,t.th].join(" ").toLowerCase(),qs)).slice(0,5).map(t=>({h:`#/topic/${t.id}`,n:t.n,s:`Topic · ${DEM(t)} demand · ${plural(t.peers,"other school")}`}));
   const sch=D.schools.filter(s=>hit((s.n+" "+s.l).toLowerCase(),qs)).slice(0,3).map(s=>({h:`#/school/${s.s}`,n:s.n,s:`Full portfolio · ${D.progs.filter(p=>p.sc===s.s).length} programmes`}));
   const pr=D.progs.filter(p=>hit([p.n,...(p.aka||[]),T[p.t].n,SC[p.sc].l,SC[p.sc].n,p.pt].join(" ").toLowerCase(),qs))
-    .sort((a,b)=>(a.sc==="isb"?0:1)-(b.sc==="isb"?0:1)).slice(0,7).map(p=>({h:`#/p/${p.i}`,n:p.n,s:`${SC[p.sc].l} · ${p.f} · ${feeOf(p)?lakh(feeOf(p)):"fee not published"}`}));
+    .sort((a,b)=>(a.sc==="isb"?0:1)-(b.sc==="isb"?0:1)).slice(0,7).map(p=>({h:`#/p/${p.i}`,n:p.n,s:`${SC[p.sc].l} · ${fmtOf(p)} · ${feeOf(p)?lakh(feeOf(p)):"fee not published"}`}));
   const la=D.launches?D.launches.rows.filter(r=>hit([r.n,SC[r.sc].l].join(" ").toLowerCase(),qs)).slice(0,3).map(r=>({h:`#/launches?q=${encodeURIComponent(qs)}`,n:r.n,s:`New at ${SC[r.sc].l} · ${r.ld?fmtD(r.ld):"launch date not published"}`})):[];
   hitOn=0; let i=0;
   const g=(h,l)=>l.length?`<div class="g">${h}</div>`+l.map(x=>`<a href="${x.h}" data-i="${i}" class="${i++===0?"on":""}">${esc(x.n)}<span>${esc(x.s)}</span></a>`).join(""):"";
