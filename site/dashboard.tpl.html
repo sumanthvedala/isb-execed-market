@@ -2134,6 +2134,19 @@ function alDraw(){
 /* ---------- data quality: duplicates, batches and the gaps in the record ---------- */
 // scripts/dedupe.py decides which rows are one programme; data/duplicates.csv holds the team's
 // decisions on the pairs it cannot settle. This page shows both, and what is missing school by school.
+// the data quality check: what the audit found on this build and what the agent did on its last run
+function qaBlock(sc){
+  const A=(D.quality||{}).qa; if(sc||!A||!A.by) return "";
+  const SEV={error:"Wrong on the page now",check:"To verify on the school's page",info:"Context"};
+  const run=A.run?` The quality agent last worked the list on ${esc(A.run)}: ${andList((A.outcomes||[]).map(([o,n])=>`${n} ${esc(o)}`))}.`:" The quality agent has not run yet.";
+  return `<section><header><h2>Checks on every data point</h2><span class="meta">${esc(A.asof)}</span></header>
+    <p class="read">After each weekly refresh a separate quality check reads every catalogue row and every page it links to: fees against their verbatim text and the page, durations, dates, formats, labels, links, classification, renames and duplicates. This build: <b>${plural(A.errors,"error")}</b>, ${plural(A.checks,"item")} to verify against the school's page, ${plural(A.info,"note")}.${run}</p>
+    ${(()=>{const tbl=rs=>`<div class="stw"><table class="st"><thead><tr><th>Check</th><th>Kind</th><th class="n">Rows</th><th>What it found</th><th>What fixes it</th></tr></thead>
+      <tbody>${rs.map(([k,sv,n,pb,fx])=>`<tr><td><code>${esc(k)}</code></td><td>${SEV[sv]||esc(sv)}</td><td class="n">${n}</td><td>${esc(pb)}</td><td class="meta">${esc(fx)}</td></tr>`).join("")}</tbody></table></div>`;
+      const main=A.by.filter(b=>b[1]==="error"), more=A.by.filter(b=>b[1]!=="error");
+      return (main.length?tbl(main):`<p class="meta">No errors on this build.</p>`)+(more.length?`<details class="fold" style="margin-top:12px"><summary>Show the ${more.length} checks that need a page read or are context</summary>${tbl(more)}</details>`:"");})()}
+    <p class="meta" style="margin-top:10px">Full list: <code>outputs/quality_issues.csv</code> and <code>outputs/qa_live.csv</code>. Procedure: <code>data/QUALITY_SPEC.md</code>.</p></section>`;
+}
 function quality(q={}){
   const sc=q.sc&&SC[q.sc]?q.sc:"", inSc=x=>!sc||x===sc, Q=D.quality;
   const same=(D.dups||[]).filter(d=>d[3]==="SAME"&&inSc(d[0])), poss=(D.dups||[]).filter(d=>d[3]==="POSSIBLE"&&inSc(d[0])), diff=(D.dups||[]).filter(d=>d[3]==="DIFFERENT"&&inSc(d[0]));
@@ -2153,6 +2166,7 @@ function quality(q={}){
     <h1>Data quality${sc?`: ${esc(SC[sc].l)}`:""}</h1>
     <p class="lead">${sc?`<b>${plural(L.length,"programme")}</b> at ${esc(SC[sc].n)}`:`<b>${D.progs.length.toLocaleString("en-IN")} unique programmes</b>`}, after folding ${plural(same.length,"duplicate listing")} into the programme each repeats. ${poss.length?`${plural(poss.length,"more pair")} look${poss.length===1?"s":""} alike but the evidence is not enough to fold ${poss.length===1?"it":"them"}; they wait for the team's call.`:"No pair is waiting for a decision."}</p>`)+
     `<p class="explain">A catalogue row is not always a distinct programme. The same programme turns up twice when the team's sheet and the school's page name it differently, when it is sold on the school's site and a partner's, or when an old name lingers after a rename. Two rows are folded into one only on evidence: they open the same programme page and their names agree; or they share an acronym in brackets; or their names are near-identical and they publish the same fee or start date; or their names match word for word in the same format. A name that alone carries "Advanced", "Senior" or "Foundations" is never folded. Everything weaker is listed below for a person to decide, in <code>data/duplicates.csv</code> (<code>same</code> or <code>different</code>), and the next build follows that decision.</p>
+    ${qaBlock(sc)}
     <section><header><h2>Possible duplicates: needs a decision</h2><span class="meta">${poss.length}</span></header>
       ${poss.length?`<div class="rows">${pairHead}${poss.map(pair).join("")}</div>`:`<p class="meta">None.</p>`}</section>
     <section><header><h2>Folded as one programme</h2><span class="meta">${same.length}</span></header>

@@ -33,6 +33,7 @@ jobs:
           python scripts/what_changed.py
           python scripts/rename_candidates.py
           python scripts/dedupe.py
+          python scripts/quality_audit.py
           python scripts/build_data.py
           python scripts/build_feeds.py
           python scripts/build_site.py

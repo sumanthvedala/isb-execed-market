@@ -45,7 +45,7 @@ The team's competitor sheet (the Power BI source) is merged in with
 Every Monday at 02:00 UTC, and on any push that touches the data or scripts:
 
 `build_taxonomy.py` → `apply_renames.py` → `classify.py` → `check_classification.py` → `analyse.py` → `demand_index.py` → `refresh_queue.py` → `link_audit.py`
-→ `coverage_audit.py` → `what_changed.py` → `rename_candidates.py` → `dedupe.py` → `build_data.py` → `build_feeds.py` → `build_site.py` → `check_drift.py`
+→ `coverage_audit.py` → `what_changed.py` → `rename_candidates.py` → `dedupe.py` → `quality_audit.py` → `build_data.py` → `build_feeds.py` → `build_site.py` → `check_drift.py`
 
 `check_drift.py` fails the build if any school's product count moved more than 10% against
 last month's snapshot, so a broken capture cannot silently rewrite the numbers. Changes on
@@ -91,7 +91,7 @@ what moved, dated, to `data/history/changes.csv` (history from 30 Sep 2026, rebu
 repository by `scripts/backfill_history.py`). A change counts as the school's only when the
 weekly re-check logged that programme as changed (`data/recheck_log.csv`), or when a
 programme is newly listed or gone; a value we filled in or corrected is ours and hidden
-unless the reader includes corrections. Pass 3 of the weekly refresh re-reads half of all
+unless the reader includes corrections. Step 6 of the weekly quality check re-reads half of all
 programmes each week (`scripts/recheck_queue.py`: IIMs first, then the global schools, then
 SP Jain, then ISB and the platforms). The hand-written log sits at the bottom of the tab. Changes are placed by when the school made
 them, not when we recorded them: each carries the days between the last check that saw the old
@@ -103,7 +103,7 @@ Renamed programmes: when a school renames a programme, the old name reads as dis
 and the new one as a second programme. `scripts/rename_candidates.py` scores every programme
 that looks gone against the live programmes at its school (old page forwarding to it, shared
 name words, matching fee, length, modules, format, partner and level) and writes
-`outputs/rename_candidates.csv`; pass 4 of the weekly refresh confirms each on the school's own
+`outputs/rename_candidates.csv`; step 7 of the weekly quality check confirms each on the school's own
 pages and records the decision in `data/renames.csv`. `scripts/apply_renames.py` applies the
 confirmed ones on every build, and What changed shows them as renamed. The same file records
 programmes a school has confirmed discontinued (`decision` `discontinued`), which the build
@@ -127,8 +127,8 @@ only. The rules are in `scripts/build_data.py`.
 A programme's name opens its landing page, else its page in the school's catalogue, else
 its brochure. It never opens a news article, a course-listing site, a calendar or a short
 link: `scripts/linkkind.py` judges every link from its URL, and `scripts/link_audit.py`
-writes `outputs/link_queue.csv`, the list the refresh's second pass works through
-(`data/REFRESH_SPEC.md`).
+writes `outputs/link_queue.csv`, the list step 5 of the weekly quality check works through
+(`data/QUALITY_SPEC.md`).
 
 ## Brand
 
@@ -182,9 +182,10 @@ is the audit trail.
 
 `refresh_queue.py` writes `outputs/refresh_queue.csv`: only the programmes with a missing
 fee, format, duration or future start date, or a row nobody has confirmed on a live page.
-A Claude refresh session works through it, then through `outputs/link_queue.csv`
-(`data/REFRESH_SPEC.md`), and opens a pull request from the branch `weekly-refresh` each Monday;
-merging it re-runs the Action. Nothing from the refresh goes live until that pull request is merged.
+A Claude refresh session works through it (`data/REFRESH_SPEC.md`) and opens a pull request from the
+branch `weekly-refresh` each Monday, then hands over to the data quality check, which adds its
+fixes and report to the same pull request. Merging it re-runs the Action. Nothing from either goes
+live until that pull request is merged.
 
 New programmes are found only on the listing pages recorded in `data/catalogue_index.csv`.
 `coverage_audit.py` writes `outputs/coverage_queue.csv`: schools with no listing recorded, sites
@@ -205,6 +206,34 @@ committed snapshots — everything downstream is live, the capture is not.
 
 Scraping competitor sites weekly on a schedule is a decision someone senior should take
 knowingly. GitHub runners use shared IPs, which sidesteps attribution but not the question.
+
+## The data quality check
+
+The refresh writes data; a separate agent checks it. After the refresh opens its pull request it
+starts the data quality agent (`.claude/agents/data-quality-checker.md`) in its own session on
+the same branch. The agent follows `data/QUALITY_SPEC.md` and owns every check: reported issues,
+links, the re-check of what we hold, renames, classification, the likely-discontinued and new
+labels, duplicates and the published data.
+
+Two scripts find the problems:
+
+- `scripts/quality_audit.py` runs on every build (it never fails it) and checks every catalogue
+  row and every decision file offline: fees against their verbatim text, currency against the
+  symbol, outliers, durations against their text, dates the page cannot read or that are over,
+  likely-discontinued rows with a future run, labels, links, provenance, stale verification,
+  classification, renames and overrides that no longer match, launches and the exchange rates.
+  It writes `outputs/quality_issues.csv` and the counts on the Data quality page.
+  `--site` also checks `site/data.json`; `--strict` exits 1 while any error is left.
+- `scripts/qa/live_check.py` opens every programme's page, landing page and brochure (cached in
+  `.qa_cache/`, one request at a time per site) and writes `outputs/qa_live.csv`: pages that are
+  gone, forward to an index, no longer name the programme, say it is closed, or show a fee,
+  start date or format other than ours, and pages it could not read (sites that refuse scripted
+  reads go to WebFetch). It needs the open web, so it runs in the agent's session, not the Action.
+
+The agent reads each finding on the school's own page before changing anything, logs every one
+in `data/qa_log.csv` (fixed, confirmed, not confirmed, needs decision, unreachable), and adds a
+"Quality check" section to the pull request. `scripts/dates.py` holds the date reading that
+`build_data.py` and the audit share; `scripts/qa/parse.py` the fee, date and name reading.
 
 ## Duplicates, batches and specialisations
 
