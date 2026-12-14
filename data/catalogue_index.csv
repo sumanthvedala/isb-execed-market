@@ -8,7 +8,7 @@
 "iimb","https://iimbx.iimb.ac.in/","IIMBx, IIM-B's digital arm: the site's Programmes menu lists its flagship certificates (FinTech, AI for Managers, Airlines Management, Hospital Management), SPBL and the Microprogrammes page (14 programmes in one panel). Not linked from eep.iimb.ac.in. /catalogue/ lists IIMB's MOOCs (edX and SWAYAM), which are out of scope.","2026-12-14"
 "iimb","https://online.iimbx.edu.in/","IIMBx's leadership programmes site: Emerging Leaders (ELP) and Young Leaders (YLP), certificates in general management","2026-12-14"
 "iima","https://exed.iima.ac.in/programme-calendar","programme calendar","2026-12-14"
-"isb","https://online.isb.edu/","ISB Online; execed.isb.edu blocks automated reads","2026-12-14"
+"isb","https://online.isb.edu/","ISB Online","2026-12-14"
 "iimc","https://www.iimcal.ac.in/mdp/mdp-calendar","short-duration MDP calendar, with fees and dates; two programmes we did not hold added 30 Nov 2026","2026-12-14"
 "iimi","https://iimidr.ac.in/mdp-schedule/","open MDP calendar 2026-27 (Indore, Mumbai, Uttarkashi), with fees and dates","2026-12-14"
 "spjain","https://executive-education.spjain.co.in/","Programs menu lists the open programmes on spjain.co.in and spjain.org (the .sg pages are SP Jain Singapore, out of scope); several /lp/ pages still show 2023-24 dates","2026-12-14"
@@ -41,3 +41,4 @@
 "wharton","https://wallstreetprep.wharton.upenn.edu/","Wharton Online & Wall Street Prep: all five finance certificates on the home page","2026-12-14"
 "wharton","https://emeritus.org/in/universities-and-institutes/wharton-executive-education/","Emeritus India's Wharton page: programme cards drawn by script, only a few in the HTML a plain fetch returns (online-execed.wharton.upenn.edu itself opens on a sign-in page); covers: online-execed.wharton.upenn.edu","2026-12-14"
 "isb","https://emeritus.org/in/universities-and-institutes/isb-executive-education/","Emeritus India's ISB page: programme cards drawn by script, only a few in the HTML a plain fetch returns (online-em.isb.edu itself opens on a sign-in page); covers: isbexecedu.isb.edu, online-em.isb.edu","2026-12-14"
+"isb","https://execed.isb.edu/for-individuals","ISB Executive Education programmes for individuals: all 25 open programmes (C-suite, executive, certificate); answers plain fetches as of 14 Dec 2026, but each programme's dates are loaded by script","2026-12-14"

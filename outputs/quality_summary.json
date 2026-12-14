@@ -3,7 +3,7 @@
  "rows": 1589,
  "errors": 5,
  "checks": 630,
- "info": 334,
+ "info": 333,
  "by_check": {
   "CLASS-FORMAT": {
    "severity": "error",
@@ -166,12 +166,6 @@
    "n": 1,
    "problem": "a school with no catalogue file",
    "fix": "add the file or remove the school"
-  },
-  "SITE-ASOF": {
-   "severity": "info",
-   "n": 1,
-   "problem": "published data not built today",
-   "fix": "run the build"
   }
  },
  "by_school": {
@@ -271,11 +265,6 @@
    "info": 1
   },
   "timespro": {
-   "error": 0,
-   "check": 0,
-   "info": 1
-  },
-  "-": {
    "error": 0,
    "check": 0,
    "info": 1
