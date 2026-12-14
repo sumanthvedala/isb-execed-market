@@ -104,7 +104,8 @@ Work `outputs/qa_live.csv` in its order (everything but OK).
   programme whose page includes a campus immersion, campus module or residential week is Blended
   (rule of 11 Dec 2026); an optional visit or a convocation alone does not count. CXO programmes
   keep their online format: set `campus_immersion` to Yes instead. Note the
-  page's words in `source_note` and log the change as `format` in `data/recheck_log.csv`.
+  page's words in `source_note`. A reclassification under a rule is our correction, not a change
+  the school made: log it in `data/qa_log.csv`, and in `data/recheck_log.csv` as `same` with a note.
 - BLOCKED, THIN: the site refuses scripted reads or draws the page by script (ISB's programme dates on execed.isb.edu are loaded by script;
   Wharton, Kellogg answer 403; INSEAD and IMD rate-limit). Read them with WebFetch, through
   web-fetch agents of 10 pages each, asking for one line per page:
@@ -170,7 +171,11 @@ and schedule are re-read every two weeks.
    separated by ";", so the dashboard's calendar shows them all). Fill `schedule` with the class
    pattern if the page states one (weekends, evenings, hours a week, session times), whether or not
    anything else changed. Set `last_verified` to today on every row you open.
-4. Add one line per programme to `data/recheck_log.csv`, changed or not:
+4. Add one line per programme to `data/recheck_log.csv`, changed or not. Log `changed` only when the
+   school's page now says something different from what it said when we last read it (a new fee, new
+   dates, a new module list). Where our record was simply wrong (a misread fee, a wrong format, an
+   instalment taken for the fee), log `same` with a note and record the fix in `data/qa_log.csv`:
+   What changed, and the weekly digest emailed to the team, treat `changed` as the school's move.
    `checked_on` (today), `school_slug`, `programme_name` (exactly as in the catalogue), `outcome`
    (`same`, `changed`, `page gone` or `unreachable`), `fields` (for `changed`: the fields that moved,
    separated by semicolons, from `fee`, `duration`, `modules`, `format`, `topics`, `next_start`,

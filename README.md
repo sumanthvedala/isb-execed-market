@@ -235,6 +235,29 @@ in `data/qa_log.csv` (fixed, confirmed, not confirmed, needs decision, unreachab
 "Quality check" section to the pull request. `scripts/dates.py` holds the date reading that
 `build_data.py` and the audit share; `scripts/qa/parse.py` the fee, date and name reading.
 
+## The weekly digest email
+
+When a pull request titled "Weekly refresh YYYY-MM-DD" is merged, `.github/workflows/digest.yml`
+builds a one-page digest of what the schools changed since the previous weekly refresh and emails
+it: the page as the email body, and the same page as a PDF attachment. It has five sections (new
+programmes launched, discontinued, renamed, fee changes, and curriculum, length and format), each
+split into Indian schools on the left and global schools on the right, and every programme links to
+its own page so a reader can check it.
+
+- `scripts/digest.py --since YYYY-MM-DD --until YYYY-MM-DD` builds `outputs/digest/` (not committed):
+  `digest.pdf`, `digest.html` and `subject.txt`. It reads `data/history/changes.csv` and keeps only
+  changes the schools made (basis `school`), nets each programme's field over the window, counts a
+  rename only when `data/renames.csv` confirms it, and cuts long sections to fit one page, with a link
+  to What changed for the rest.
+- `scripts/send_digest.py` sends it. The mailbox and the recipients are repository secrets, never
+  files, because the repository is public: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
+  `MAIL_FROM` and `MAIL_TO` (comma-separated). Until they are set the workflow builds the digest,
+  keeps it as a run artifact and skips the email.
+- To preview or resend, run "Weekly market digest" from the Actions tab with a window (and `send`).
+
+A change counts as the school's only when the weekly re-check logged it as `changed` (see
+`data/QUALITY_SPEC.md`); our own corrections are logged as `same` so they stay out of the email.
+
 ## Duplicates, batches and specialisations
 
 `scripts/dedupe.py` finds programmes a school lists more than once (under the team sheet's name and
