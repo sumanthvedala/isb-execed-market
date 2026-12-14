@@ -17,6 +17,15 @@ one page, with a count of the rest and a link to the dashboard's What changed ta
 
     python scripts/digest.py --since 2026-12-07 --until 2026-12-14
 writes outputs/digest/digest.pdf, digest.html and subject.txt (not committed).
+
+    python scripts/digest.py --since 2026-12-07 --until 2026-12-14 --publish
+also publishes it on the dashboard site, where Power Automate picks it up and emails it
+(the flow is described in README.md, "The weekly digest email"):
+    site/digest/<until>.pdf, <until>.html, <until>.json   this digest, kept
+    site/digest/latest.pdf, latest.html                    the newest, at a fixed address
+    site/digest/feed.xml                                    an Atom feed, one entry per digest, newest first;
+                                                            the entry's content is the email body
+The Action runs it with --publish when it builds a merged "Weekly refresh" pull request.
 """
 import argparse, collections, csv, datetime, html, io, pathlib, re, sys
 
@@ -232,11 +241,52 @@ def email_html(data, since, until, cap):
             f'Programmes the refresh could not read this week are not covered.</td></tr></table></body></html>')
 
 
+def publish(out, since, until, subject, counts):
+    """copy this digest into site/digest/ and rebuild the feed from every digest kept there"""
+    import json, shutil
+    d = R / 'site' / 'digest'
+    d.mkdir(parents=True, exist_ok=True)
+    for ext in ('pdf', 'html'):
+        shutil.copyfile(out / f'digest.{ext}', d / f'{until}.{ext}')
+        shutil.copyfile(out / f'digest.{ext}', d / f'latest.{ext}')
+    (d / f'{until}.json').write_text(json.dumps(dict(since=since, until=until, subject=subject, counts=counts,
+                                                     built=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')), indent=1), encoding='utf-8')
+    items = sorted((json.loads(f.read_text(encoding='utf-8')) for f in d.glob('20*.json')), key=lambda x: x['until'], reverse=True)[:26]
+    ent = []
+    for it in items:
+        body = (d / f"{it['until']}.html").read_text(encoding='utf-8')
+        pdf_url = f"{DASH}digest/{it['until']}.pdf"
+        ent.append(f"""<entry>
+<title>{html.escape(it['subject'])}</title>
+<link rel="alternate" type="application/pdf" href="{pdf_url}"/>
+<id>{DASH}digest/{it['until']}</id>
+<published>{it['built']}</published>
+<updated>{it['built']}</updated>
+<summary type="html">{html.escape(body)}</summary>
+<content type="html">{html.escape(body)}</content>
+</entry>""")
+    upd = items[0]['built'] if items else datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    (d / 'feed.xml').write_text(f"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Executive education market: weekly digest</title>
+<subtitle>What the schools changed each week: one page, Indian and global schools side by side</subtitle>
+<link href="{DASH}"/>
+<link rel="self" href="{DASH}digest/feed.xml"/>
+<id>{DASH}digest/feed.xml</id>
+<updated>{upd}</updated>
+<author><name>ISB Executive Education, Product &amp; Content Strategy</name></author>
+{chr(10).join(ent)}
+</feed>
+""", encoding='utf-8')
+    print(f'published site/digest/{until}.pdf and feed.xml ({len(items)} digest(s))')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--since', required=True, help='last day already covered by the previous digest (exclusive)')
     ap.add_argument('--until', default=datetime.date.today().isoformat())
     ap.add_argument('--out', default=str(R / 'outputs' / 'digest'))
+    ap.add_argument('--publish', action='store_true', help='also publish on the dashboard site (site/digest/) for Power Automate')
     a = ap.parse_args()
     data = collect(a.since, a.until)
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -251,6 +301,8 @@ def main():
             f"{counts['renamed']} renamed, {counts['fee']} fee changes")
     (out / 'subject.txt').write_text(subj, encoding='utf-8')
     print(subj, f'| {n} page(s), up to {cap} per half', '->', out)
+    if a.publish:
+        publish(out, a.since, a.until, subj, counts)
 
 
 if __name__ == '__main__':

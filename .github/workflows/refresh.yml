@@ -3,11 +3,19 @@ on:
   schedule:
     - cron: '0 2 * * 1'      # every Monday, 02:00 UTC (07:30 IST)
   workflow_dispatch:          # and on demand from the Actions tab
+    inputs:
+      digest_since:
+        description: 'Also publish a weekly digest: last day already covered (exclusive), YYYY-MM-DD'
+        required: false
+      digest_until:
+        description: 'Last day the digest covers, YYYY-MM-DD (default today)'
+        required: false
   push:                       # and whenever a refresh session commits catalogue fixes
     branches: [main]
     paths: ['data/**', 'scripts/**', 'site/dashboard.tpl.html', 'site/fonts/**', 'site/brand/**', '.github/workflows/**']
 permissions:
   contents: write
+  pull-requests: read
   pages: write
   id-token: write
 jobs:
@@ -37,6 +45,31 @@ jobs:
           python scripts/build_data.py
           python scripts/build_feeds.py
           python scripts/build_site.py
+      - name: Weekly digest, after a merged "Weekly refresh" pull request (Power Automate emails it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_SINCE: ${{ inputs.digest_since }}
+          IN_UNTIL: ${{ inputs.digest_until }}
+        run: |
+          since="$IN_SINCE"; until="$IN_UNTIL"
+          if [ -z "$since" ] && [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            title=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '.[0].title // ""' || true)
+            num=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '.[0].number // 0' || echo 0)
+            case "$title" in
+              "Weekly refresh"*)
+                until=$(echo "$title" | grep -oE '20[0-9]{2}-[0-9]{2}-[0-9]{2}' | head -1)
+                since=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=closed&per_page=100" \
+                  --jq "[.[] | select(.merged_at != null and (.title|startswith(\"Weekly refresh\")) and .number != ${num})] | sort_by(.merged_at) | last | .title // \"\"" \
+                  | grep -oE '20[0-9]{2}-[0-9]{2}-[0-9]{2}' | head -1)
+                until=${until:-$(date -u +%F)}; since=${since:-$(date -u -d "$until - 7 days" +%F)} ;;
+            esac
+          fi
+          if [ -n "$since" ]; then
+            pip install -q reportlab==4.2.5
+            python scripts/digest.py --since "$since" --until "${until:-$(date -u +%F)}" --publish
+          else
+            echo "not a weekly refresh merge: no digest"
+          fi
       - name: Guardrail - fail if any school's product count moved more than 10%
         run: python scripts/check_drift.py
       - name: Commit refreshed data
