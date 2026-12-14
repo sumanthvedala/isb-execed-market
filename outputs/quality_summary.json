@@ -1,9 +1,9 @@
 {
- "asof": "2026-12-11",
- "rows": 1590,
+ "asof": "2026-12-14",
+ "rows": 1595,
  "errors": 30,
- "checks": 647,
- "info": 336,
+ "checks": 649,
+ "info": 338,
  "by_check": {
   "FEE-RAW": {
    "severity": "error",
@@ -67,7 +67,7 @@
   },
   "DATE-PAST": {
    "severity": "check",
-   "n": 230,
+   "n": 238,
    "problem": "every run on record is over",
    "fix": "read the page for the next run; blank it if none is published"
   },
@@ -79,7 +79,7 @@
   },
   "FEE-OUTLIER": {
    "severity": "check",
-   "n": 23,
+   "n": 24,
    "problem": "over six times, or under a sixth of, the school's median for the format",
    "fix": "read the page; check it is the full fee, not a module or an instalment"
   },
@@ -91,13 +91,13 @@
   },
   "VER-NONE": {
    "severity": "check",
-   "n": 89,
+   "n": 81,
    "problem": "never confirmed on a live page",
    "fix": "open the page and confirm the row"
   },
   "CLASS-LOW": {
    "severity": "check",
-   "n": 17,
+   "n": 19,
    "problem": "filed with low confidence",
    "fix": "read the programme page; if the topic is wrong add an override row with the reason"
   },
@@ -137,12 +137,6 @@
    "problem": "a topic override that matches no programme",
    "fix": "the programme was renamed or removed: point the override at the new name (add a row) or leave it"
   },
-  "INDEX-STALE": {
-   "severity": "check",
-   "n": 3,
-   "problem": "a school listing not opened in 35 days",
-   "fix": "the refresh opens it in pass 0"
-  },
   "FEE-UNFILLED": {
    "severity": "check",
    "n": 1,
@@ -155,6 +149,12 @@
    "problem": "campus, but the duration mentions online study",
    "fix": "if part is online it is Blended; read the page"
   },
+  "INDEX-STALE": {
+   "severity": "check",
+   "n": 2,
+   "problem": "a school listing not opened in 35 days",
+   "fix": "the refresh opens it in pass 0"
+  },
   "STATUS-NEW-GONE": {
    "severity": "check",
    "n": 1,
@@ -163,7 +163,7 @@
   },
   "CLASS-REVIEW": {
    "severity": "info",
-   "n": 278,
+   "n": 280,
    "problem": "filed on a broad keyword, or an override the rules disagree with",
    "fix": "read the page; confirm or override"
   },
@@ -194,27 +194,27 @@
   },
   "iimb": {
    "error": 7,
-   "check": 53,
+   "check": 54,
    "info": 35
   },
   "iimi": {
    "error": 1,
-   "check": 22,
+   "check": 23,
    "info": 27
   },
   "iimk": {
    "error": 1,
-   "check": 198,
-   "info": 23
+   "check": 201,
+   "info": 24
   },
   "iiml": {
    "error": 10,
-   "check": 125,
+   "check": 124,
    "info": 26
   },
   "hbs": {
    "error": 4,
-   "check": 12,
+   "check": 11,
    "info": 16
   },
   "kellogg": {
@@ -224,12 +224,12 @@
   },
   "lbs": {
    "error": 1,
-   "check": 12,
+   "check": 13,
    "info": 14
   },
   "wharton": {
    "error": 3,
-   "check": 33,
+   "check": 35,
    "info": 32
   },
   "isb": {
@@ -244,13 +244,13 @@
   },
   "spjain": {
    "error": 0,
-   "check": 10,
+   "check": 11,
    "info": 9
   },
   "hec": {
    "error": 0,
-   "check": 21,
-   "info": 22
+   "check": 17,
+   "info": 23
   },
   "imd": {
    "error": 0,
@@ -259,7 +259,7 @@
   },
   "insead": {
    "error": 0,
-   "check": 20,
+   "check": 19,
    "info": 31
   },
   "stanford": {
