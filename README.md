@@ -235,6 +235,53 @@ in `data/qa_log.csv` (fixed, confirmed, not confirmed, needs decision, unreachab
 "Quality check" section to the pull request. `scripts/dates.py` holds the date reading that
 `build_data.py` and the audit share; `scripts/qa/parse.py` the fee, date and name reading.
 
+## The weekly digest email
+
+When a pull request titled "Weekly refresh YYYY-MM-DD" is merged, the Action that rebuilds the
+dashboard also builds a one-page digest of what the schools changed since the previous weekly
+refresh, and publishes it with the site. A Power Automate flow in ISB's Microsoft 365 picks it up
+and emails it: the page as the email body, the PDF attached.
+
+The digest has five sections: new programmes launched, discontinued, renamed, fee changes, and
+curriculum, length and format. Each section has Indian schools on the left and global schools on
+the right, and every programme links to its own page so a reader can check it.
+
+- `scripts/digest.py --since YYYY-MM-DD --until YYYY-MM-DD [--publish]` reads
+  `data/history/changes.csv` and keeps only changes the schools made (basis `school`). It nets each
+  programme's field over the window, counts a rename only when `data/renames.csv` confirms it, and
+  cuts long sections to fit one page, linking to What changed for the rest. With `--publish` it writes:
+  - `site/digest/<until>.pdf` and `site/digest/<until>.html`, one pair per digest;
+  - `site/digest/latest.pdf` and `site/digest/latest.html`, always the newest;
+  - the feed `site/digest/feed.xml`. Each entry's title is the subject line, its link is that week's
+    PDF, and its summary is the email body.
+- The Action works out the window itself: from the previous "Weekly refresh" pull request's date to
+  this one's. To publish a digest by hand (to resend, or to test the flow), run "Refresh theme map"
+  from the Actions tab with `digest_since` and `digest_until`.
+- A change counts as the school's only when the weekly re-check logged it as `changed` (see
+  `data/QUALITY_SPEC.md`). Our own corrections are logged as `same`, so they stay out of the email.
+
+### The Power Automate flow (built once, in Power Automate under your ISB account)
+
+1. Create an automated cloud flow. For the trigger, choose **RSS → When a feed item is published**:
+   - Feed URL: `https://sumanthvedala.github.io/isb-execed-market/digest/feed.xml`
+   - Chosen property: PublishDate.
+2. Add **OneDrive for Business → Upload file from URL**:
+   - Source URL: the trigger's *Primary feed link* (that week's PDF).
+   - Destination file path: `/Exec Ed digest/digest.pdf`
+   - Overwrite: Yes.
+3. Add **OneDrive for Business → Get file content**. File: the *Id* from step 2.
+4. Add **Office 365 Outlook → Send an email (V2)**:
+   - To: the recipients. They live in the flow, not in this public repository.
+   - Subject: the trigger's *Feed title*.
+   - Body: the trigger's *Feed summary*.
+   - Attachments: Name `Exec-Ed-market-digest.pdf`, Content: the *File content* from step 3.
+
+The RSS trigger checks the feed every few minutes and fires once per new digest. If the email body
+arrives empty or cut short, take the body from the file instead:
+- add another **Upload file from URL** for `https://sumanthvedala.github.io/isb-execed-market/digest/latest.html`;
+- add **Get file content** for it;
+- use that file content as the body.
+
 ## Duplicates, batches and specialisations
 
 `scripts/dedupe.py` finds programmes a school lists more than once (under the team sheet's name and
