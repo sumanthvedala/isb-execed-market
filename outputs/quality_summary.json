@@ -1,22 +1,10 @@
 {
  "asof": "2026-12-14",
- "rows": 1589,
- "errors": 5,
+ "rows": 1592,
+ "errors": 1,
  "checks": 630,
- "info": 333,
+ "info": 335,
  "by_check": {
-  "CLASS-FORMAT": {
-   "severity": "error",
-   "n": 2,
-   "problem": "tagged with an unknown format",
-   "fix": "fix the catalogue row"
-  },
-  "FMT-INVALID": {
-   "severity": "error",
-   "n": 2,
-   "problem": "not one of the five formats",
-   "fix": "pick the one format the page supports; note the other in source_note"
-  },
   "DUR-WEEKS": {
    "severity": "error",
    "n": 1,
@@ -55,7 +43,7 @@
   },
   "FEE-OUTLIER": {
    "severity": "check",
-   "n": 23,
+   "n": 24,
    "problem": "over six times, or under a sixth of, the school's median for the format",
    "fix": "read the page; check it is the full fee, not a module or an instalment"
   },
@@ -119,12 +107,6 @@
    "problem": "fee text has a number but no amount was filled",
    "fix": "fill fee_amount and fee_currency from fee_raw"
   },
-  "FMT-CAMPUS-ONLINE": {
-   "severity": "check",
-   "n": 1,
-   "problem": "campus, but the duration mentions online study",
-   "fix": "if part is online it is Blended; read the page"
-  },
   "INDEX-STALE": {
    "severity": "check",
    "n": 2,
@@ -151,7 +133,7 @@
   },
   "LINK-SHARED": {
    "severity": "info",
-   "n": 24,
+   "n": 26,
    "problem": "two programmes share one page",
    "fix": "a duplicate, a specialisation, or one of them holds the wrong link"
   },
@@ -169,11 +151,6 @@
   }
  },
  "by_school": {
-  "iiml": {
-   "error": 4,
-   "check": 121,
-   "info": 23
-  },
   "lbs": {
    "error": 1,
    "check": 11,
@@ -208,6 +185,11 @@
    "error": 0,
    "check": 199,
    "info": 24
+  },
+  "iiml": {
+   "error": 0,
+   "check": 121,
+   "info": 23
   },
   "spjain": {
    "error": 0,
@@ -247,7 +229,7 @@
   "wharton": {
    "error": 0,
    "check": 30,
-   "info": 34
+   "info": 36
   },
   "emeritus": {
    "error": 0,
