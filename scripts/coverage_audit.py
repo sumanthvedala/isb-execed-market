@@ -24,6 +24,7 @@ import csv
 import datetime
 import glob
 import os
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import urlparse
@@ -47,9 +48,13 @@ def main(today=None):
     for r in csv.DictReader(open(R / 'data' / 'catalogue_index.csv', encoding='utf-8')):
         listings[r['school_slug']]
         h = host(r['listing_url'])
-        if h:
-            prev = listings[r['school_slug']].get(h, '')
-            listings[r['school_slug']][h] = max(prev, (r.get('last_checked') or '').strip())
+        # a listing on one site can list another site's programmes (Emeritus India's school pages list
+        # the programmes sold on iimkozhikode.emeritus.org): the note names them as "covers: a, b"
+        cov = re.search(r'covers:\s*([^;|]+)', r.get('note') or '')
+        for hh in [h] + ([x.strip() for x in cov.group(1).split(',')] if cov else []):
+            if hh:
+                prev = listings[r['school_slug']].get(hh, '')
+                listings[r['school_slug']][hh] = max(prev, (r.get('last_checked') or '').strip())
 
     sites = defaultdict(Counter)                          # school -> host -> programmes
     names = defaultdict(lambda: defaultdict(list))

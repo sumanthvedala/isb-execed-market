@@ -90,7 +90,7 @@ for k,v in collections.Counter(o['theme'] for o in out).most_common(): print(f" 
 # what a page said or what the name states outright; otherwise it is Unknown.
 _REG=f'{BASE}/data/peer_launches.csv'
 _LSTOP={'the','and','of','in','for','with','programme','program','course','online','certificate','a','an','to',
-        'batch','on','executive'}
+        'batch','on','executive','pcp','professional'}   # the register writes "PCP in X" for "Professional Certificate Programme in X"
 def _ltok(n):
     n=re.sub(r'[^\w\s]',' ',re.sub(r'\(.*?\)',' ',(n or '').lower()))
     return {w for w in n.split() if len(w)>1 and w not in _LSTOP and not w.isdigit()}

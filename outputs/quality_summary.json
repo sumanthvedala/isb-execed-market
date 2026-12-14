@@ -1,28 +1,10 @@
 {
- "asof": "2026-12-11",
- "rows": 1590,
- "errors": 30,
- "checks": 647,
- "info": 336,
+ "asof": "2026-12-14",
+ "rows": 1589,
+ "errors": 5,
+ "checks": 630,
+ "info": 333,
  "by_check": {
-  "FEE-RAW": {
-   "severity": "error",
-   "n": 1,
-   "problem": "amount is not a number in the verbatim fee text",
-   "fix": "re-read the page; fee_raw is verbatim, the amount must come from it"
-  },
-  "STATUS-CONTRA": {
-   "severity": "error",
-   "n": 5,
-   "problem": "likely discontinued but a future run is on record",
-   "fix": "read the page: clear the mark if the run is real, or clear the run if the page is gone"
-  },
-  "DATE-PARSE": {
-   "severity": "error",
-   "n": 10,
-   "problem": "a date the dashboard cannot read",
-   "fix": "write dates as \"Apr 25-30, 2027\" or ISO, runs split by \";\""
-  },
   "CLASS-FORMAT": {
    "severity": "error",
    "n": 2,
@@ -35,27 +17,21 @@
    "problem": "not one of the five formats",
    "fix": "pick the one format the page supports; note the other in source_note"
   },
-  "LINK-KIND": {
-   "severity": "error",
-   "n": 6,
-   "problem": "name links to a news item, listing site, short or sign-in link",
-   "fix": "find the programme's own page (QUALITY_SPEC step 5)"
-  },
   "DUR-WEEKS": {
    "severity": "error",
-   "n": 4,
+   "n": 1,
    "problem": "weeks disagree with the duration text",
    "fix": "set duration_weeks from duration_raw (months x 4.33)"
   },
   "DUP-PENDING": {
    "severity": "check",
-   "n": 32,
+   "n": 27,
    "problem": "possible duplicate waiting for a decision",
    "fix": "open both pages; record same or different in data/duplicates.csv with the evidence"
   },
   "FMT-IMMERSION": {
    "severity": "check",
-   "n": 21,
+   "n": 18,
    "problem": "online, but the row records a campus immersion",
    "fix": "read the page: a required campus immersion makes it Blended (rule of 11 Dec 2026); an optional one does not, so set campus_immersion to No"
   },
@@ -67,7 +43,7 @@
   },
   "DATE-PAST": {
    "severity": "check",
-   "n": 230,
+   "n": 233,
    "problem": "every run on record is over",
    "fix": "read the page for the next run; blank it if none is published"
   },
@@ -85,19 +61,19 @@
   },
   "LINK-NONE": {
    "severity": "check",
-   "n": 22,
+   "n": 23,
    "problem": "no link at all",
    "fix": "find the programme's own page"
   },
   "VER-NONE": {
    "severity": "check",
-   "n": 89,
+   "n": 79,
    "problem": "never confirmed on a live page",
    "fix": "open the page and confirm the row"
   },
   "CLASS-LOW": {
    "severity": "check",
-   "n": 17,
+   "n": 15,
    "problem": "filed with low confidence",
    "fix": "read the programme page; if the topic is wrong add an override row with the reason"
   },
@@ -137,12 +113,6 @@
    "problem": "a topic override that matches no programme",
    "fix": "the programme was renamed or removed: point the override at the new name (add a row) or leave it"
   },
-  "INDEX-STALE": {
-   "severity": "check",
-   "n": 3,
-   "problem": "a school listing not opened in 35 days",
-   "fix": "the refresh opens it in pass 0"
-  },
   "FEE-UNFILLED": {
    "severity": "check",
    "n": 1,
@@ -155,6 +125,12 @@
    "problem": "campus, but the duration mentions online study",
    "fix": "if part is online it is Blended; read the page"
   },
+  "INDEX-STALE": {
+   "severity": "check",
+   "n": 2,
+   "problem": "a school listing not opened in 35 days",
+   "fix": "the refresh opens it in pass 0"
+  },
   "STATUS-NEW-GONE": {
    "severity": "check",
    "n": 1,
@@ -163,7 +139,7 @@
   },
   "CLASS-REVIEW": {
    "severity": "info",
-   "n": 278,
+   "n": 274,
    "problem": "filed on a broad keyword, or an override the rules disagree with",
    "fix": "read the page; confirm or override"
   },
@@ -179,6 +155,12 @@
    "problem": "two programmes share one page",
    "fix": "a duplicate, a specialisation, or one of them holds the wrong link"
   },
+  "CLASS-CHECK-ORPHAN": {
+   "severity": "info",
+   "n": 1,
+   "problem": "a settled classification for a programme no longer held",
+   "fix": "leave it, or remove it if the programme was renamed"
+  },
   "SCHOOL-NOFILE": {
    "severity": "info",
    "n": 1,
@@ -187,69 +169,59 @@
   }
  },
  "by_school": {
-  "iima": {
-   "error": 2,
-   "check": 32,
-   "info": 21
-  },
-  "iimb": {
-   "error": 7,
-   "check": 53,
-   "info": 35
-  },
-  "iimi": {
-   "error": 1,
-   "check": 22,
-   "info": 27
-  },
-  "iimk": {
-   "error": 1,
-   "check": 198,
-   "info": 23
-  },
   "iiml": {
-   "error": 10,
-   "check": 125,
-   "info": 26
-  },
-  "hbs": {
    "error": 4,
-   "check": 12,
-   "info": 16
-  },
-  "kellogg": {
-   "error": 1,
-   "check": 16,
-   "info": 6
+   "check": 121,
+   "info": 23
   },
   "lbs": {
    "error": 1,
-   "check": 12,
+   "check": 11,
    "info": 14
-  },
-  "wharton": {
-   "error": 3,
-   "check": 33,
-   "info": 32
   },
   "isb": {
    "error": 0,
    "check": 14,
    "info": 1
   },
+  "iima": {
+   "error": 0,
+   "check": 32,
+   "info": 21
+  },
+  "iimb": {
+   "error": 0,
+   "check": 53,
+   "info": 35
+  },
   "iimc": {
    "error": 0,
-   "check": 45,
+   "check": 44,
    "info": 28
+  },
+  "iimi": {
+   "error": 0,
+   "check": 20,
+   "info": 26
+  },
+  "iimk": {
+   "error": 0,
+   "check": 199,
+   "info": 24
   },
   "spjain": {
    "error": 0,
-   "check": 10,
+   "check": 11,
    "info": 9
+  },
+  "hbs": {
+   "error": 0,
+   "check": 12,
+   "info": 16
   },
   "hec": {
    "error": 0,
-   "check": 21,
+   "check": 16,
    "info": 22
   },
   "imd": {
@@ -259,13 +231,23 @@
   },
   "insead": {
    "error": 0,
-   "check": 20,
+   "check": 19,
    "info": 31
+  },
+  "kellogg": {
+   "error": 0,
+   "check": 16,
+   "info": 6
   },
   "stanford": {
    "error": 0,
-   "check": 9,
-   "info": 13
+   "check": 7,
+   "info": 11
+  },
+  "wharton": {
+   "error": 0,
+   "check": 30,
+   "info": 34
   },
   "emeritus": {
    "error": 0,

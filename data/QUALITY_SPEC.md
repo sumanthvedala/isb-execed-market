@@ -105,7 +105,7 @@ Work `outputs/qa_live.csv` in its order (everything but OK).
   (rule of 11 Dec 2026); an optional visit or a convocation alone does not count. CXO programmes
   keep their online format: set `campus_immersion` to Yes instead. Note the
   page's words in `source_note` and log the change as `format` in `data/recheck_log.csv`.
-- BLOCKED, THIN: the site refuses scripted reads or draws the page by script (execed.isb.edu,
+- BLOCKED, THIN: the site refuses scripted reads or draws the page by script (ISB's programme dates on execed.isb.edu are loaded by script;
   Wharton, Kellogg answer 403; INSEAD and IMD rate-limit). Read them with WebFetch, through
   web-fetch agents of 10 pages each, asking for one line per page:
   `ROW {"url","ok","fail","final_url","title","h1","fee","duration","format","sessions":[...],"modules","verbatim"}`
@@ -260,7 +260,8 @@ the next week's run starts with it.
 
 - The shell reaches most school sites through the session's proxy: `curl -sSL -A "Mozilla/5.0 ..."` worked for
   iimk.ac.in, iiml.ac.in, london.edu, imarticus.org, exed.iima.ac.in and emeritus.org. www.isb.edu and
-  execed.isb.edu return 403; use search results for those. Talentedge pages return 530 and cannot be checked.
+  execed.isb.edu returned 403 then; since 14 Dec 2026 execed.isb.edu answers plain fetches, though each
+  programme's dates are loaded by script. Talentedge pages return 530 and cannot be checked.
 - IIM-K and IIM-L publish a calendar and a brochure PDF per short programme, not a page. Parse the calendar
   (IIM-K: `/academic-programmes/OPEN-MDP/course-calender`, `E-MDP`, `A-MDP`; IIM-L: `/admission/mdp/mdpCalendar`),
   match each row's name to the programme name exactly once batch numbers and filler words are dropped, and fill
