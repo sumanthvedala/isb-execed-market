@@ -1,8 +1,8 @@
 {
- "asof": "2026-12-14",
- "rows": 1592,
+ "asof": "2026-12-21",
+ "rows": 1598,
  "errors": 1,
- "checks": 630,
+ "checks": 665,
  "info": 335,
  "by_check": {
   "DUR-WEEKS": {
@@ -10,6 +10,12 @@
    "n": 1,
    "problem": "weeks disagree with the duration text",
    "fix": "set duration_weeks from duration_raw (months x 4.33)"
+  },
+  "DATE-PAST": {
+   "severity": "check",
+   "n": 262,
+   "problem": "every run on record is over",
+   "fix": "read the page for the next run; blank it if none is published"
   },
   "DUP-PENDING": {
    "severity": "check",
@@ -28,12 +34,6 @@
    "n": 104,
    "problem": "name links to an index or calendar page",
    "fix": "find the programme's own page, or log a dead end in link_checks.csv"
-  },
-  "DATE-PAST": {
-   "severity": "check",
-   "n": 233,
-   "problem": "every run on record is over",
-   "fix": "read the page for the next run; blank it if none is published"
   },
   "FEE-LOW": {
    "severity": "check",
@@ -73,13 +73,13 @@
   },
   "FEE-PART": {
    "severity": "check",
-   "n": 10,
+   "n": 18,
    "problem": "fee text mentions a registration fee, EMI, instalment or discount",
    "fix": "make sure fee_amount is the full programme fee, not the part"
   },
   "FMT-MISSING": {
    "severity": "check",
-   "n": 18,
+   "n": 17,
    "problem": "format not recorded",
    "fix": "read the page and set it by the format rules in CATALOGUE_SPEC"
   },
@@ -107,17 +107,17 @@
    "problem": "fee text has a number but no amount was filled",
    "fix": "fill fee_amount and fee_currency from fee_raw"
   },
-  "INDEX-STALE": {
-   "severity": "check",
-   "n": 2,
-   "problem": "a school listing not opened in 35 days",
-   "fix": "the refresh opens it in pass 0"
-  },
   "STATUS-NEW-GONE": {
    "severity": "check",
    "n": 1,
    "problem": "marked new and likely discontinued",
    "fix": "read the page; one of the two is wrong"
+  },
+  "INDEX-STALE": {
+   "severity": "check",
+   "n": 1,
+   "problem": "a school listing not opened in 35 days",
+   "fix": "the refresh opens it in pass 0"
   },
   "CLASS-REVIEW": {
    "severity": "info",
@@ -153,42 +153,42 @@
  "by_school": {
   "lbs": {
    "error": 1,
-   "check": 11,
+   "check": 15,
    "info": 14
   },
   "isb": {
    "error": 0,
-   "check": 14,
+   "check": 19,
    "info": 1
   },
   "iima": {
    "error": 0,
-   "check": 32,
+   "check": 33,
    "info": 21
   },
   "iimb": {
    "error": 0,
-   "check": 53,
+   "check": 62,
    "info": 35
   },
   "iimc": {
    "error": 0,
-   "check": 44,
+   "check": 46,
    "info": 28
   },
   "iimi": {
    "error": 0,
-   "check": 20,
+   "check": 22,
    "info": 26
   },
   "iimk": {
    "error": 0,
-   "check": 199,
+   "check": 203,
    "info": 24
   },
   "iiml": {
    "error": 0,
-   "check": 121,
+   "check": 125,
    "info": 23
   },
   "spjain": {
@@ -228,7 +228,7 @@
   },
   "wharton": {
    "error": 0,
-   "check": 30,
+   "check": 33,
    "info": 36
   },
   "emeritus": {
@@ -243,7 +243,7 @@
   },
   "jaro": {
    "error": 0,
-   "check": 1,
+   "check": 2,
    "info": 1
   },
   "timespro": {
