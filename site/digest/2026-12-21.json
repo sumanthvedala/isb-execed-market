@@ -1,0 +1,13 @@
+{
+ "since": "2026-12-14",
+ "until": "2026-12-21",
+ "subject": "Exec Ed market, 15 Dec \u2013 21 Dec 2026: 6 new, 3 discontinued, 1 renamed, 14 fee changes",
+ "counts": {
+  "new": 6,
+  "gone": 3,
+  "renamed": 1,
+  "fee": 14,
+  "curriculum": 1
+ },
+ "built": "2026-12-21T05:19:57Z"
+}
