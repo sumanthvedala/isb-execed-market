@@ -1,33 +1,21 @@
 {
  "asof": "2026-12-21",
- "rows": 1598,
- "errors": 1,
- "checks": 665,
- "info": 335,
+ "rows": 1597,
+ "errors": 0,
+ "checks": 594,
+ "info": 349,
  "by_check": {
-  "DUR-WEEKS": {
-   "severity": "error",
-   "n": 1,
-   "problem": "weeks disagree with the duration text",
-   "fix": "set duration_weeks from duration_raw (months x 4.33)"
-  },
   "DATE-PAST": {
    "severity": "check",
-   "n": 262,
+   "n": 258,
    "problem": "every run on record is over",
    "fix": "read the page for the next run; blank it if none is published"
   },
   "DUP-PENDING": {
    "severity": "check",
-   "n": 27,
+   "n": 17,
    "problem": "possible duplicate waiting for a decision",
    "fix": "open both pages; record same or different in data/duplicates.csv with the evidence"
-  },
-  "FMT-IMMERSION": {
-   "severity": "check",
-   "n": 18,
-   "problem": "online, but the row records a campus immersion",
-   "fix": "read the page: a required campus immersion makes it Blended (rule of 11 Dec 2026); an optional one does not, so set campus_immersion to No"
   },
   "LINK-INDEX": {
    "severity": "check",
@@ -43,7 +31,7 @@
   },
   "FEE-OUTLIER": {
    "severity": "check",
-   "n": 24,
+   "n": 25,
    "problem": "over six times, or under a sixth of, the school's median for the format",
    "fix": "read the page; check it is the full fee, not a module or an instalment"
   },
@@ -55,43 +43,43 @@
   },
   "VER-NONE": {
    "severity": "check",
-   "n": 79,
+   "n": 70,
    "problem": "never confirmed on a live page",
    "fix": "open the page and confirm the row"
   },
   "CLASS-LOW": {
    "severity": "check",
-   "n": 15,
+   "n": 14,
    "problem": "filed with low confidence",
    "fix": "read the programme page; if the topic is wrong add an override row with the reason"
   },
-  "DUR-CAMPUS": {
-   "severity": "check",
-   "n": 1,
-   "problem": "over 60 days on campus",
-   "fix": "check it is days on campus, not the calendar span"
-  },
   "FEE-PART": {
    "severity": "check",
-   "n": 18,
+   "n": 24,
    "problem": "fee text mentions a registration fee, EMI, instalment or discount",
    "fix": "make sure fee_amount is the full programme fee, not the part"
   },
   "FMT-MISSING": {
    "severity": "check",
-   "n": 17,
+   "n": 15,
    "problem": "format not recorded",
    "fix": "read the page and set it by the format rules in CATALOGUE_SPEC"
   },
   "LINK-TRACKING": {
    "severity": "check",
-   "n": 42,
+   "n": 6,
    "problem": "link carries tracking parameters",
    "fix": "strip them once the clean address is seen to load the same page"
   },
+  "FMT-IMMERSION": {
+   "severity": "check",
+   "n": 8,
+   "problem": "online, but the row records a campus immersion",
+   "fix": "read the page: a required campus immersion makes it Blended (rule of 11 Dec 2026); an optional one does not, so set campus_immersion to No"
+  },
   "LAUNCH-LINK": {
    "severity": "check",
-   "n": 10,
+   "n": 5,
    "problem": "launch links to something other than the programme page",
    "fix": "put the programme page in url and the article in source_url"
   },
@@ -121,7 +109,7 @@
   },
   "CLASS-REVIEW": {
    "severity": "info",
-   "n": 274,
+   "n": 273,
    "problem": "filed on a broad keyword, or an override the rules disagree with",
    "fix": "read the page; confirm or override"
   },
@@ -133,7 +121,7 @@
   },
   "LINK-SHARED": {
    "severity": "info",
-   "n": 26,
+   "n": 40,
    "problem": "two programmes share one page",
    "fix": "a duplicate, a specialisation, or one of them holds the wrong link"
   },
@@ -148,32 +136,33 @@
    "n": 1,
    "problem": "a school with no catalogue file",
    "fix": "add the file or remove the school"
+  },
+  "SITE-ASOF": {
+   "severity": "info",
+   "n": 1,
+   "problem": "published data not built today",
+   "fix": "run the build"
   }
  },
  "by_school": {
-  "lbs": {
-   "error": 1,
-   "check": 15,
-   "info": 14
-  },
   "isb": {
    "error": 0,
-   "check": 19,
+   "check": 18,
    "info": 1
   },
   "iima": {
    "error": 0,
-   "check": 33,
+   "check": 32,
    "info": 21
   },
   "iimb": {
    "error": 0,
-   "check": 62,
-   "info": 35
+   "check": 60,
+   "info": 39
   },
   "iimc": {
    "error": 0,
-   "check": 46,
+   "check": 42,
    "info": 28
   },
   "iimi": {
@@ -183,22 +172,22 @@
   },
   "iimk": {
    "error": 0,
-   "check": 203,
+   "check": 186,
    "info": 24
   },
   "iiml": {
    "error": 0,
-   "check": 125,
-   "info": 23
+   "check": 110,
+   "info": 31
   },
   "spjain": {
    "error": 0,
-   "check": 11,
-   "info": 9
+   "check": 7,
+   "info": 8
   },
   "hbs": {
    "error": 0,
-   "check": 12,
+   "check": 11,
    "info": 16
   },
   "hec": {
@@ -208,32 +197,37 @@
   },
   "imd": {
    "error": 0,
-   "check": 11,
+   "check": 9,
    "info": 28
   },
   "insead": {
    "error": 0,
-   "check": 19,
+   "check": 18,
    "info": 31
   },
   "kellogg": {
    "error": 0,
-   "check": 16,
+   "check": 12,
    "info": 6
+  },
+  "lbs": {
+   "error": 0,
+   "check": 15,
+   "info": 14
   },
   "stanford": {
    "error": 0,
-   "check": 7,
+   "check": 2,
    "info": 11
   },
   "wharton": {
    "error": 0,
-   "check": 33,
-   "info": 36
+   "check": 30,
+   "info": 38
   },
   "emeritus": {
    "error": 0,
-   "check": 12,
+   "check": 1,
    "info": 2
   },
   "imarticus": {
@@ -247,6 +241,11 @@
    "info": 1
   },
   "timespro": {
+   "error": 0,
+   "check": 0,
+   "info": 1
+  },
+  "-": {
    "error": 0,
    "check": 0,
    "info": 1
