@@ -1,13 +1,13 @@
 {
- "asof": "2026-12-21",
+ "asof": "2026-12-28",
  "rows": 1597,
  "errors": 0,
- "checks": 594,
+ "checks": 611,
  "info": 348,
  "by_check": {
   "DATE-PAST": {
    "severity": "check",
-   "n": 258,
+   "n": 275,
    "problem": "every run on record is over",
    "fix": "read the page for the next run; blank it if none is published"
   },
@@ -141,7 +141,7 @@
  "by_school": {
   "isb": {
    "error": 0,
-   "check": 18,
+   "check": 23,
    "info": 1
   },
   "iima": {
@@ -161,12 +161,12 @@
   },
   "iimi": {
    "error": 0,
-   "check": 22,
+   "check": 27,
    "info": 26
   },
   "iimk": {
    "error": 0,
-   "check": 186,
+   "check": 193,
    "info": 24
   },
   "iiml": {
