@@ -1,13 +1,13 @@
 {
  "asof": "2026-12-28",
- "rows": 1599,
+ "rows": 1598,
  "errors": 0,
- "checks": 611,
- "info": 348,
+ "checks": 525,
+ "info": 347,
  "by_check": {
   "DATE-PAST": {
    "severity": "check",
-   "n": 275,
+   "n": 202,
    "problem": "every run on record is over",
    "fix": "read the page for the next run; blank it if none is published"
   },
@@ -43,13 +43,13 @@
   },
   "VER-NONE": {
    "severity": "check",
-   "n": 70,
+   "n": 64,
    "problem": "never confirmed on a live page",
    "fix": "open the page and confirm the row"
   },
   "CLASS-LOW": {
    "severity": "check",
-   "n": 14,
+   "n": 12,
    "problem": "filed with low confidence",
    "fix": "read the programme page; if the topic is wrong add an override row with the reason"
   },
@@ -65,12 +65,6 @@
    "problem": "format not recorded",
    "fix": "read the page and set it by the format rules in CATALOGUE_SPEC"
   },
-  "LINK-TRACKING": {
-   "severity": "check",
-   "n": 6,
-   "problem": "link carries tracking parameters",
-   "fix": "strip them once the clean address is seen to load the same page"
-  },
   "FMT-IMMERSION": {
    "severity": "check",
    "n": 8,
@@ -85,7 +79,7 @@
   },
   "OVR-ORPHAN": {
    "severity": "check",
-   "n": 6,
+   "n": 7,
    "problem": "a topic override that matches no programme",
    "fix": "the programme was renamed or removed: point the override at the new name (add a row) or leave it"
   },
@@ -109,7 +103,7 @@
   },
   "CLASS-REVIEW": {
    "severity": "info",
-   "n": 273,
+   "n": 271,
    "problem": "filed on a broad keyword, or an override the rules disagree with",
    "fix": "read the page; confirm or override"
   },
@@ -136,12 +130,18 @@
    "n": 1,
    "problem": "a school with no catalogue file",
    "fix": "add the file or remove the school"
+  },
+  "SITE-ASOF": {
+   "severity": "info",
+   "n": 1,
+   "problem": "published data not built today",
+   "fix": "run the build"
   }
  },
  "by_school": {
   "isb": {
    "error": 0,
-   "check": 23,
+   "check": 22,
    "info": 1
   },
   "iima": {
@@ -151,32 +151,32 @@
   },
   "iimb": {
    "error": 0,
-   "check": 60,
+   "check": 58,
    "info": 39
   },
   "iimc": {
    "error": 0,
-   "check": 42,
-   "info": 28
+   "check": 41,
+   "info": 27
   },
   "iimi": {
    "error": 0,
-   "check": 27,
+   "check": 26,
    "info": 26
   },
   "iimk": {
    "error": 0,
-   "check": 193,
-   "info": 24
+   "check": 154,
+   "info": 23
   },
   "iiml": {
    "error": 0,
-   "check": 110,
+   "check": 77,
    "info": 31
   },
   "spjain": {
    "error": 0,
-   "check": 7,
+   "check": 5,
    "info": 8
   },
   "hbs": {
@@ -186,12 +186,12 @@
   },
   "hec": {
    "error": 0,
-   "check": 16,
+   "check": 14,
    "info": 22
   },
   "imd": {
    "error": 0,
-   "check": 9,
+   "check": 7,
    "info": 28
   },
   "insead": {
@@ -206,7 +206,7 @@
   },
   "lbs": {
    "error": 0,
-   "check": 15,
+   "check": 14,
    "info": 14
   },
   "stanford": {
@@ -216,13 +216,8 @@
   },
   "wharton": {
    "error": 0,
-   "check": 30,
+   "check": 29,
    "info": 38
-  },
-  "emeritus": {
-   "error": 0,
-   "check": 1,
-   "info": 2
   },
   "imarticus": {
    "error": 0,
@@ -234,7 +229,17 @@
    "check": 2,
    "info": 1
   },
+  "emeritus": {
+   "error": 0,
+   "check": 0,
+   "info": 2
+  },
   "timespro": {
+   "error": 0,
+   "check": 0,
+   "info": 1
+  },
+  "-": {
    "error": 0,
    "check": 0,
    "info": 1
